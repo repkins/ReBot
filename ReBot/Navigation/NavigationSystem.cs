@@ -142,8 +142,19 @@ namespace ReBot.Navigation
                     NavigationStore.SolidObstaclesByInstancedIds.Add(doorInstanceId, (door.transform, default));
 
                     // Add to connections
-                    NavigationStore.ConnectionsByRoomPair.Add((door.Rooms[0], door.Rooms[1]), doorCenterPosition);
-                    NavigationStore.ConnectionsByRoomPair.Add((door.Rooms[1], door.Rooms[0]), doorCenterPosition);
+                    Span<(RoomIdentifier From, RoomIdentifier To)> roomPairs = [
+                        (door.Rooms[0], door.Rooms[1]),
+                        (door.Rooms[1], door.Rooms[0])
+                    ];
+
+                    foreach (var (fromRoom, toRoom) in roomPairs)
+                    {
+                        var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
+                        var roomEnterPosition = doorCenterPosition + roomDirection;
+                        var roomExitPosition = doorCenterPosition - roomDirection;
+
+                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 2f));
+                    }
                 }
                 else
                 {
@@ -171,8 +182,54 @@ namespace ReBot.Navigation
                 }
 
                 // Add to connections
-                NavigationStore.ConnectionsByRoomPair.Add((connector.Rooms[0], connector.Rooms[1]), connectionPosition);
-                NavigationStore.ConnectionsByRoomPair.Add((connector.Rooms[1], connector.Rooms[0]), connectionPosition);
+                Span<(RoomIdentifier From, RoomIdentifier To)> roomPairs = [
+                    (connector.Rooms[0], connector.Rooms[1]),
+                    (connector.Rooms[1], connector.Rooms[0])
+                ];
+
+                foreach (var (fromRoom, toRoom) in roomPairs)
+                {
+                    var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
+                    var roomEnterPosition = connectionPosition + roomDirection;
+                    var roomExitPosition = connectionPosition - roomDirection;
+
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 2f));
+                }
+            }
+
+            Debug.Log($"Adding elevation connections between rooms.");
+            foreach (ElevatorGroup group in elevatorGroups)
+            {
+                var elevatorDoors = ElevatorDoor.GetDoorsForGroup(group);
+                if (elevatorDoors.Count != 2)
+                {
+                    continue;
+                }
+
+                if (elevatorDoors[0].Rooms[0] == elevatorDoors[1].Rooms[0])
+                {
+                    continue;
+                }
+
+                // Add to connections
+                Span<(ElevatorDoor From, ElevatorDoor To)> doorPairs = [
+                    (elevatorDoors[0], elevatorDoors[1]),
+                    (elevatorDoors[1], elevatorDoors[0])
+                ];
+
+                foreach (var (fromDoor, toDoor) in doorPairs)
+                {
+                    var toDoorPosition = toDoor.transform.position + Vector3.up;    // assuming pivot point is located at the bottom of all doors
+                    var fromDoorPosition = fromDoor.transform.position + Vector3.up;    // assuming pivot point is located at the bottom of all doors
+
+                    var roomEnterPosition = toDoorPosition + toDoor.transform.forward * 2f;
+                    var roomExitPosition = fromDoorPosition + fromDoor.transform.forward;
+
+                    var fromRoom = fromDoor.Rooms[0];
+                    var toRoom = toDoor.Rooms[0];
+
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 3f));
+                }
             }
 
             Debug.Log($"Adding tesla gate obstacles");
@@ -206,7 +263,7 @@ namespace ReBot.Navigation
 
                 var chamberDestDoorPosition = chamber.DestinationDoor.transform.position;
                 var chamberDestDoorForward = chamber.DestinationDoor.transform.forward;
-
+                
                 // 
                 // Connect
                 //
@@ -292,7 +349,7 @@ namespace ReBot.Navigation
             }
 
             NavigationStore.SolidObstaclesByInstancedIds.Clear();
-            NavigationStore.ConnectionsByRoomPair.Clear();
+            NavigationStore.RoomConnectionsByRoom.Clear();
             NavigationStore.ElevationObstacles.Clear();
             NavigationStore.TeslaGateObstaclesByInstanceId.Clear();
 

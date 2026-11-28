@@ -4,6 +4,7 @@ using MEC;
 using System;
 using System.Collections.Generic;
 using Unity.AI.Navigation;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -96,9 +97,12 @@ internal static class NavigationVisualizer
 
     private static void UpdateConnectors()
     {
-        foreach (var (roomPair, connectionPosition) in NavigationStore.ConnectionsByRoomPair)
+        foreach (var keyValue in NavigationStore.RoomConnectionsByRoom)
         {
-            DrawableLines.GenerateSphere(connectionPosition, .1f, linesDurationSeconds);
+            keyValue.GetKeyValue(out var _, out var valueTuple);
+            var (_, enterPos, exitPos, _) = valueTuple;
+
+            DrawableLines.GenerateLine(linesDurationSeconds, enterPos, exitPos);
         }
     }
 
