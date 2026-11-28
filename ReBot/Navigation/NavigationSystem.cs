@@ -152,8 +152,9 @@ namespace ReBot.Navigation
                         var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
                         var roomEnterPosition = doorCenterPosition + roomDirection;
                         var roomExitPosition = doorCenterPosition - roomDirection;
+                        var isElevation = false;
 
-                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 2f));
+                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 2f));
                     }
                 }
                 else
@@ -192,8 +193,9 @@ namespace ReBot.Navigation
                     var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
                     var roomEnterPosition = connectionPosition + roomDirection;
                     var roomExitPosition = connectionPosition - roomDirection;
+                    var isElevation = false;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 2f));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 2f));
                 }
             }
 
@@ -227,8 +229,9 @@ namespace ReBot.Navigation
 
                     var fromRoom = fromDoor.Rooms[0];
                     var toRoom = toDoor.Rooms[0];
+                    var isElevation = true;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, 3f));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 3f));
                 }
             }
 

@@ -29,7 +29,7 @@ internal struct RoomPerception(int botCount)
                 bot.RoomStore.RoomExitIsWithins.Clear();
                 bot.RoomStore.RoomIsElevations.Clear();
 
-                foreach (var (connectedRoomIntanceId, roomEnterPosition, roomExitPosition, withinRadius) in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
+                foreach (var (connectedRoomIntanceId, roomEnterPosition, roomExitPosition, isElevation, withinRadius) in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
                 {
                     bot.RoomStore.RoomEnterInstanceIds.Add(connectedRoomIntanceId);
                     bot.RoomStore.RoomEnterLocations.Add(roomEnterPosition);
@@ -38,7 +38,7 @@ internal struct RoomPerception(int botCount)
                     var roomExitIsWithin = Vector3.SqrMagnitude(playerPosition - roomExitPosition) < Mathf.Pow(withinRadius, 2f);
                     bot.RoomStore.RoomExitIsWithins.Add(roomExitIsWithin);
 
-                    var roomIsElevation = false;
+                    var roomIsElevation = isElevation;
                     bot.RoomStore.RoomIsElevations.Add(roomIsElevation);
                 }
             }

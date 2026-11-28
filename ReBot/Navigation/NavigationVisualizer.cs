@@ -100,7 +100,7 @@ internal static class NavigationVisualizer
         foreach (var keyValue in NavigationStore.RoomConnectionsByRoom)
         {
             keyValue.GetKeyValue(out var _, out var valueTuple);
-            var (_, enterPos, exitPos, _) = valueTuple;
+            var (_, enterPos, exitPos, _, _) = valueTuple;
 
             DrawableLines.GenerateLine(linesDurationSeconds, enterPos, exitPos);
         }
