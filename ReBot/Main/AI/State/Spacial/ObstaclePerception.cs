@@ -450,7 +450,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 var obstaclePosition = ObstacleStore.ObstacleLocations[obstacleRef.Idx];
 
                 // Is arrived at destination level
-                if (Mathf.Abs(playerPosition.y - obstaclePosition.y) < 1f)
+                if (Mathf.Abs(playerPosition.y - obstaclePosition.y) < .5f)
                 {
                     targetObstacleStatuses[targetObstacleIdx] = TargetObstacleStatus.Unobstructing;
                     continue;

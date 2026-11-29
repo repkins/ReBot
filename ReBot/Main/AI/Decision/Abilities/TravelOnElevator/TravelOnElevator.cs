@@ -15,6 +15,7 @@ internal struct TravelOnElevator(BotRef botRef)
 
     NativeReference<(bool, Vector3)> interactPositionRef = botRef.Value.InteractionStore.InteractWithPositionRef;
     NativeReference<(bool, Vector3)> lookAtPositionRef = botRef.Value.MovementStore.LookAtPositionRef;
+    NativeReference<(bool, Vector3)> moveToPositionRef = botRef.Value.MovementStore.MoveToPositionRef;
 
     public bool TryGetElevationIdx(ObstacleRef obstacleRef, out int elevationIdx)
     {
@@ -47,6 +48,10 @@ internal struct TravelOnElevator(BotRef botRef)
             {
                 interactPositionRef.Value = (true, travelInteractPosition);
             }
+        }
+        else
+        {
+            moveToPositionRef.Value = (true, elevationTravelChamberLocations[elevationIdx]);
         }
     }
 }
