@@ -12,5 +12,6 @@ internal static class NavMeshPatches
     {
         __result.agentRadius = 0.3f;
         __result.agentClimb = 0.4f;
+        __result.agentHeight = 1.8f;
     }
 }

@@ -28,6 +28,7 @@ internal static class PathfindingSystem
 
                 if (!navMeshAgent.isOnNavMesh)
                 {
+                    Debug.LogWarning($"Agent is not on navmesh {navMeshAgent}. Destroying agent.");
                     Object.Destroy(navMeshAgent);
                     continue;
                 }
@@ -36,14 +37,28 @@ internal static class PathfindingSystem
             var targetPos = goalPos;
             var previousGoalPos = PathfindingStore.GoalPositions[botIdx];
 
-            var needsNewPath = navMeshAgent.hasPath 
-                && navMeshAgent.isOnOffMeshLink && !navMeshAgent.currentOffMeshLinkData.valid;
+            var needsNewPath = false;
+            if (targetPos != previousGoalPos)
+            {
+                needsNewPath = true;
+            }
+            else if (navMeshAgent.hasPath
+                && navMeshAgent.isOnOffMeshLink && !navMeshAgent.currentOffMeshLinkData.valid)
+            {
+                needsNewPath = true;
+                Debug.Log($"Agent {navMeshAgent} is on an invalid off mesh link. Requesting new path.");
+            }
+            else if (!navMeshAgent.hasPath && !navMeshAgent.pathPending)
+            {
+                needsNewPath = true;
+                Debug.Log($"Agent {navMeshAgent} has no path found. Requesting new path.");
+            }
 
-            if (targetPos != previousGoalPos || needsNewPath)
+            if (needsNewPath)
             {
                 if (!navMeshAgent.isOnNavMesh)
                 {
-                    Debug.Log($"Agent is not on navmesh {navMeshAgent}");
+                    Debug.Log($"Agent is not on navmesh anymore {navMeshAgent}");
                 }
 
                 if (NavMesh.SamplePosition(targetPos, out var hit, 1f, NavMesh.AllAreas))
@@ -88,12 +103,14 @@ internal static class PathfindingSystem
                 var needsJump = false;
                 var closestPosition = navMeshAgent.steeringTarget;
                 outClosestPositions.Add((new(botIdx), closestPosition, needsJump));
+
+                DrawableLines.GenerateLine(Color.green, navMeshAgent.path.corners);
             }
             else
             {
                 outClosestPositions.Add((new(botIdx), targetPos, default));
 
-                DrawableLines.GenerateSphere(targetPos, .1f, Color.red);
+                DrawableLines.GenerateLine(Color.red, playerPos, targetPos);
             }
         }
     }
