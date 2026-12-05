@@ -153,8 +153,9 @@ namespace ReBot.Navigation
                         var roomEnterPosition = doorCenterPosition + roomDirection;
                         var roomExitPosition = doorCenterPosition - roomDirection;
                         var isElevation = false;
+                        var withinPosition = doorCenterPosition;
 
-                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 2f));
+                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
                     }
                 }
                 else
@@ -194,8 +195,9 @@ namespace ReBot.Navigation
                     var roomEnterPosition = connectionPosition + roomDirection;
                     var roomExitPosition = connectionPosition - roomDirection;
                     var isElevation = false;
+                    var withinPosition = connectionPosition;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 2f));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
                 }
             }
 
@@ -230,8 +232,9 @@ namespace ReBot.Navigation
                     var fromRoom = fromDoor.Rooms[0];
                     var toRoom = toDoor.Rooms[0];
                     var isElevation = true;
+                    var withinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, 3f));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
                 }
             }
 
