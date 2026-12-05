@@ -290,7 +290,7 @@ namespace ReBot.Navigation
                     elevationMeshLink.startPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
                     elevationMeshLink.endTransform = chamber.transform;
                     elevationMeshLink.endPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
-                    elevationMeshLink.costModifier = 5f;
+                    elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
 
@@ -304,7 +304,7 @@ namespace ReBot.Navigation
                     elevationMeshLink.startTransform = chamber.transform;
                     elevationMeshLink.startPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
                     elevationMeshLink.endPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
-                    elevationMeshLink.costModifier = 5f;
+                    elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
 
