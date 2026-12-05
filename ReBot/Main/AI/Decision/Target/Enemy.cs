@@ -6,7 +6,7 @@ namespace ReBot.Main.AI.Decision.Target;
 
 internal struct Enemy(BotRef botRef) : ITarget
 {
-    public NativeList<Vector3> Locations { get; } = botRef.Value.TerminationStore.EnemyLocations;
+    public NativeList<Vector3> Positions { get; } = botRef.Value.TerminationStore.EnemyPositions;
 
     public ActionEnum Enum { get; } = ActionEnum.Enemy;
 }

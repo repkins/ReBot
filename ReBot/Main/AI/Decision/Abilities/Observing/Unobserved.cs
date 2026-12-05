@@ -9,15 +9,15 @@ internal struct Unobserved<TMoveTo>(BotRef botRef, TMoveTo moveTo)
 {
     bool isObserved = botRef.Value.BlinkStore.IsObserved;
 
-    public void Impacting(int targetLocationIdx, NativeList<ImpactingAction> impactingActions)
+    public void Impacting(int targetPositionIdx, NativeList<ImpactingAction> impactingActions)
     {
         if (!isObserved)
         {
-            moveTo.Impacting(targetLocationIdx, impactingActions);
+            moveTo.Impacting(targetPositionIdx, impactingActions);
         }
     }
-    public void Enabling(int targetLocationIdx, NativeList<BeliefRef> beliefsToEnable)
+    public void Enabling(int targetPositionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        moveTo.Enabling(targetLocationIdx, beliefsToEnable);
+        moveTo.Enabling(targetPositionIdx, beliefsToEnable);
     }
 }

@@ -7,7 +7,7 @@ namespace ReBot.Main.AI.Decision.Target;
 
 internal struct EmergencyRelease() : ITarget
 {
-    public NativeList<Vector3> Locations { get; } = ObstacleStore.DoorObstacleEmergencyReleasePositions;
+    public NativeList<Vector3> Positions { get; } = ObstacleStore.DoorObstacleEmergencyReleasePositions;
 
     public ActionEnum Enum { get; } = ActionEnum.EmergencyRelease;
 }

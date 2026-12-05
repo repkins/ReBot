@@ -5,13 +5,13 @@ namespace ReBot.Main.AI.Decision.Abilities.Terminate.Scp173;
 
 internal struct TerminateEnemies(BotRef botRef)
 {
-    NativeList<Vector3> enemyLocations = botRef.Value.TerminationStore.EnemyLocations;
+    NativeList<Vector3> enemyPositions = botRef.Value.TerminationStore.EnemyPositions;
 
     public void Enabling(NativeList<BeliefRef> beliefsToEnable)
     {
-        if (enemyLocations.Length > 0)
+        if (enemyPositions.Length > 0)
         {
-            for (var enemyIdx = 0; enemyIdx < enemyLocations.Length; enemyIdx++)
+            for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
             {
                 beliefsToEnable.Add(new(BeliefEnum.TerminatedEnemy, enemyIdx));
             }

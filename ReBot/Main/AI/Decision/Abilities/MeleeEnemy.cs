@@ -9,7 +9,7 @@ namespace ReBot.Main.AI.Decision.Abilities;
 
 internal struct MeleeEnemy(BotRef botRef)
 {
-    NativeList<Vector3> enemyLocations = botRef.Value.TerminationStore.EnemyLocations;
+    NativeList<Vector3> enemyPositions = botRef.Value.TerminationStore.EnemyPositions;
     NativeList<Vector3> enemyVelocities = botRef.Value.TerminationStore.EnemyVelocities;
     NativeList<EnemyRef> enemiesWithinSight = botRef.Value.TerminationStore.EnemiesWithinSight;
     NativeList<EnemyRef> enemiesWithinDistance = botRef.Value.TerminationStore.EnemiesWithinDistance;
@@ -28,7 +28,7 @@ internal struct MeleeEnemy(BotRef botRef)
 
     public void Enabling(EnemyRef enemyRef, NativeList<BeliefRef> beliefsToEnable)
     {
-        var enemyPosition = enemyLocations[enemyRef.Idx];
+        var enemyPosition = enemyPositions[enemyRef.Idx];
 
         if (enemiesWithinDistance.Contains(enemyRef))
         {

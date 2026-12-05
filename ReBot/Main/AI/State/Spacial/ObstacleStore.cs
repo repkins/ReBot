@@ -9,7 +9,7 @@ namespace ReBot.Main.AI.State.Spacial;
 
 internal struct ObstacleStore() : IDisposable
 {
-    public static readonly NativeList<Vector3> ObstacleLocations = new(Allocator.Persistent);
+    public static readonly NativeList<Vector3> ObstaclePositions = new(Allocator.Persistent);
     public static readonly NativeList<DoorPermissionFlags> DoorObstaclePermissions = new(Allocator.Persistent);
     public static readonly NativeList<bool> DoorObstacleEmergencyReleaseHasPositions = new(Allocator.Persistent);
     public static readonly NativeList<Vector3> DoorObstacleEmergencyReleasePositions = new(Allocator.Persistent);
@@ -19,19 +19,19 @@ internal struct ObstacleStore() : IDisposable
 
     public static readonly NativeHashMap<int, ObstacleRef> ElevationTravelObstaclesByLink = new(5, Allocator.Persistent);
     public static readonly NativeList<ObstacleRef> ElevationTravelObstacles = new(Allocator.Persistent);
-    public static readonly NativeList<Vector3> ElevationTravelInsideLocations = new(Allocator.Persistent);
+    public static readonly NativeList<Vector3> ElevationTravelInsidePositions = new(Allocator.Persistent);
     [Obsolete]
-    public static readonly NativeList<Vector3> ElevationTravelOutsideLocations = new(Allocator.Persistent);
+    public static readonly NativeList<Vector3> ElevationTravelOutsidePositions = new(Allocator.Persistent);
     public static readonly List<ElevatorPanel> ElevationTravelInteractPanels = [];
-    public static NativeList<Vector3> ElevationTravelInteractLocations = new(Allocator.Persistent);
+    public static NativeList<Vector3> ElevationTravelInteractPositions = new(Allocator.Persistent);
     public static NativeList<bool> ElevationTravelInteractAbles = new(Allocator.Persistent);
-    public static NativeList<Vector3> ElevationTravelChamberLocations = new(Allocator.Persistent);
+    public static NativeList<Vector3> ElevationTravelChamberPositions = new(Allocator.Persistent);
 
     [Obsolete]
     public static readonly NativeHashMap<Vector3, ObstacleRef> ElevationCallObstaclesByInsidePosition = new(5, Allocator.Persistent);
     public static readonly NativeHashMap<int, ObstacleRef> ElevationCallObstaclesByLink = new(5, Allocator.Persistent);
     public static readonly NativeList<ObstacleRef> ElevationCallObstacles = new(Allocator.Persistent);
-    public static readonly NativeList<Vector3> ElevationCallInteractLocations = new(Allocator.Persistent);
+    public static readonly NativeList<Vector3> ElevationCallInteractPositions = new(Allocator.Persistent);
     public static readonly List<ElevatorPanel> ElevationCallInteractPanels = [];
     public static NativeList<bool> ElevationCallInteractAbles = new(Allocator.Persistent);
 

@@ -96,46 +96,46 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
         foreach (var (instanceId, (solidObstacleTransform, emergencyRelease)) in NavigationStore.SolidObstaclesByInstancedIds)
         {
-            var obstacleRef = new ObstacleRef(ObstacleStore.ObstacleLocations.Length);
+            var obstacleRef = new ObstacleRef(ObstacleStore.ObstaclePositions.Length);
             var obstaclePosition = solidObstacleTransform.position + Vector3.up;
             var doorVariant = solidObstacleTransform.GetComponentInParent<CheckpointDoor>() ?? solidObstacleTransform.GetComponent<DoorVariant>();
             var doorObstaclePermissions = doorVariant.RequiredPermissions.RequiredPermissions;
-            var doorObstacleEmergencyReleaseLocation = emergencyRelease?.GetComponent<Collider>().bounds.center;
-            ObstacleStore.ObstacleLocations.Add(obstaclePosition);
+            var doorObstacleEmergencyReleasePosition = emergencyRelease?.GetComponent<Collider>().bounds.center;
+            ObstacleStore.ObstaclePositions.Add(obstaclePosition);
             ObstacleStore.DoorObstaclePermissions.Add(doorObstaclePermissions);
-            ObstacleStore.DoorObstacleEmergencyReleaseHasPositions.Add(doorObstacleEmergencyReleaseLocation.HasValue);
-            ObstacleStore.DoorObstacleEmergencyReleasePositions.Add(doorObstacleEmergencyReleaseLocation ?? default);
+            ObstacleStore.DoorObstacleEmergencyReleaseHasPositions.Add(doorObstacleEmergencyReleasePosition.HasValue);
+            ObstacleStore.DoorObstacleEmergencyReleasePositions.Add(doorObstacleEmergencyReleasePosition ?? default);
             ObstacleStore.ObstaclesByInstanceId.Add(instanceId, obstacleRef);
             ObstacleStore.InstanceIdsByObstacle.Add(obstacleRef, instanceId);
         }
 
         foreach (var (toDestination, fromDestination, fromCallPanel, travelPanel) in NavigationStore.ElevationObstacles)
         {
-            var travelObstacleRef = new ObstacleRef(ObstacleStore.ObstacleLocations.Length);
+            var travelObstacleRef = new ObstacleRef(ObstacleStore.ObstaclePositions.Length);
             var travelObstaclePosition = toDestination.Inside;
-            ObstacleStore.ObstacleLocations.Add(travelObstaclePosition);
+            ObstacleStore.ObstaclePositions.Add(travelObstaclePosition);
             ObstacleStore.DoorObstaclePermissions.Add(default);
             ObstacleStore.ElevationTravelObstaclesByLink.Add(toDestination.LinkInstanceId, travelObstacleRef);
 
             var travelInsidePosition = fromDestination.Inside;
             ObstacleStore.ElevationTravelObstacles.Add(travelObstacleRef);
 
-            ObstacleStore.ElevationTravelInsideLocations.Add(travelInsidePosition);
+            ObstacleStore.ElevationTravelInsidePositions.Add(travelInsidePosition);
             ObstacleStore.ElevationTravelInteractPanels.Add(travelPanel);
             ObstacleStore.ElevationTravelInteractAbles.Add(default);
-            ObstacleStore.ElevationTravelInteractLocations.Add(default);
-            ObstacleStore.ElevationTravelChamberLocations.Add(default);
+            ObstacleStore.ElevationTravelInteractPositions.Add(default);
+            ObstacleStore.ElevationTravelChamberPositions.Add(default);
 
 
             var callObstaclePosition = fromDestination.Inside + Vector3.down;
-            var callObstacleRef = new ObstacleRef(ObstacleStore.ObstacleLocations.Length);
-            ObstacleStore.ObstacleLocations.Add(callObstaclePosition);
+            var callObstacleRef = new ObstacleRef(ObstacleStore.ObstaclePositions.Length);
+            ObstacleStore.ObstaclePositions.Add(callObstaclePosition);
             ObstacleStore.DoorObstaclePermissions.Add(default);
             ObstacleStore.ElevationCallObstaclesByLink.Add(fromDestination.LinkInstanceId, callObstacleRef);
 
             var callInteractPosition = fromCallPanel.GetComponent<Collider>().bounds.center;
             ObstacleStore.ElevationCallObstacles.Add(callObstacleRef);
-            ObstacleStore.ElevationCallInteractLocations.Add(callInteractPosition);
+            ObstacleStore.ElevationCallInteractPositions.Add(callInteractPosition);
             ObstacleStore.ElevationCallInteractPanels.Add(fromCallPanel);
             ObstacleStore.ElevationCallInteractAbles.Add(default);
         }
@@ -147,7 +147,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
     {
         Debug.Log("Resetting bot static state started");
 
-        ObstacleStore.ObstacleLocations.Clear();
+        ObstacleStore.ObstaclePositions.Clear();
         ObstacleStore.DoorObstaclePermissions.Clear();
         ObstacleStore.DoorObstacleEmergencyReleaseHasPositions.Clear();
         ObstacleStore.DoorObstacleEmergencyReleasePositions.Clear();
@@ -156,15 +156,15 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
         ObstacleStore.ElevationTravelObstaclesByLink.Clear();
         ObstacleStore.ElevationTravelObstacles.Clear();
-        ObstacleStore.ElevationTravelInsideLocations.Clear();
+        ObstacleStore.ElevationTravelInsidePositions.Clear();
         ObstacleStore.ElevationTravelInteractPanels.Clear();
         ObstacleStore.ElevationTravelInteractAbles.Clear();
-        ObstacleStore.ElevationTravelInteractLocations.Clear();
-        ObstacleStore.ElevationTravelChamberLocations.Clear();
+        ObstacleStore.ElevationTravelInteractPositions.Clear();
+        ObstacleStore.ElevationTravelChamberPositions.Clear();
 
         ObstacleStore.ElevationCallObstaclesByLink.Clear();
         ObstacleStore.ElevationCallObstacles.Clear();
-        ObstacleStore.ElevationCallInteractLocations.Clear();
+        ObstacleStore.ElevationCallInteractPositions.Clear();
         ObstacleStore.ElevationCallInteractPanels.Clear();
         ObstacleStore.ElevationCallInteractAbles.Clear();
 
@@ -178,8 +178,8 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             var travelPanel = ObstacleStore.ElevationTravelInteractPanels[elevationTravelIdx];
             var chamber = travelPanel.AssignedChamber;
 
-            ObstacleStore.ElevationTravelInteractLocations[elevationTravelIdx] = travelPanel.GetComponent<Collider>().bounds.center;
-            ObstacleStore.ElevationTravelChamberLocations[elevationTravelIdx] = chamber.transform.position + Vector3.up;
+            ObstacleStore.ElevationTravelInteractPositions[elevationTravelIdx] = travelPanel.GetComponent<Collider>().bounds.center;
+            ObstacleStore.ElevationTravelChamberPositions[elevationTravelIdx] = chamber.transform.position + Vector3.up;
             ObstacleStore.ElevationTravelInteractAbles[elevationTravelIdx] = chamber.IsReadyForUserInput;
         }
 
@@ -222,12 +222,12 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 }
                 else if (ObstacleStore.ElevationCallObstacles.Contains(receiveObstacleRef))
                 {
-                    var obstaclePosition = ObstacleStore.ObstacleLocations[receiveObstacleRef.Idx];
+                    var obstaclePosition = ObstacleStore.ObstaclePositions[receiveObstacleRef.Idx];
                     obstacleBots[botIdx].AddElevationCallObstacle(receiveObstacleRef, receivedGoalPos, obstaclePosition);
                 }
                 else
                 {
-                    var obstaclePosition = ObstacleStore.ObstacleLocations[receiveObstacleRef.Idx];
+                    var obstaclePosition = ObstacleStore.ObstaclePositions[receiveObstacleRef.Idx];
                     obstacleBots[botIdx].AddSightObstacle(receiveObstacleRef, receivedGoalPos, obstaclePosition);
                 }
             }
@@ -248,7 +248,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 {
                     if (ObstacleStore.ElevationCallObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetInstanceID(), out var callObstacleRef))
                     {
-                        var obstaclePosition = ObstacleStore.ObstacleLocations[callObstacleRef.Idx];
+                        var obstaclePosition = ObstacleStore.ObstaclePositions[callObstacleRef.Idx];
                         obstacleBots[botIdx].AddElevationCallObstacle(callObstacleRef, currentGoalPos, obstaclePosition);
                     }
                     else if (ObstacleStore.ElevationTravelObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetInstanceID(), out var travelObstacleRef))
@@ -268,7 +268,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                         && hitInfo.collider.GetComponentInParent<DoorVariant>() is DoorVariant door
                         && ObstacleStore.ObstaclesByInstanceId.TryGetValue(door.GetInstanceID(), out var obstacleRef))
                     {
-                        var obstaclePosition = ObstacleStore.ObstacleLocations[obstacleRef.Idx];
+                        var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
                         if (obstaclePosition == currentGoalPos)
                         {
                             continue;
@@ -365,7 +365,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                     }
                     else if (hit.collider.GetComponentInParent<ElevatorChamber>() is ElevatorChamber elevatorChamber)
                     {
-                        var obstaclePosition = ObstacleStore.ObstacleLocations[obstacleRef.Idx];
+                        var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
                         var elevatorTravelPanelPosition = elevatorChamber.GetComponentInChildren<ElevatorPanel>().transform.position;
 
                         //DrawableLines.GenerateLine(hit.point, obstaclePosition);
@@ -421,7 +421,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                     var targetObstacleIdx = sightObstacleTargetObstacles[sightObstacleIdx];
                     var obstacleRef = targetObstacleRefs[targetObstacleIdx];
 
-                    var obstaclePosition = ObstacleStore.ObstacleLocations[obstacleRef.Idx];
+                    var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
 
                     if (Vector3.Distance(obstaclePosition, playerPosition) < .3f)
                     {
@@ -447,7 +447,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             {
                 var targetObstacleIdx = elevationTravelObstacleTargetObstacles[elevationTravelObstacleIdx];
                 var obstacleRef = targetObstacleRefs[targetObstacleIdx];
-                var obstaclePosition = ObstacleStore.ObstacleLocations[obstacleRef.Idx];
+                var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
 
                 // Is arrived at destination level
                 if (Mathf.Abs(playerPosition.y - obstaclePosition.y) < .5f)

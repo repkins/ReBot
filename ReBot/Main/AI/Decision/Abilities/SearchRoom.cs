@@ -11,13 +11,13 @@ internal struct SearchRoom(BotRef botRef)
     NativeHashMap<int, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
 
     NativeList<int> roomConnectionEnterInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
-    NativeList<Vector3> roomConnectionEnterLocations = botRef.Value.RoomStore.RoomConnectionToEnterLocations;
-    NativeList<Vector3> roomConnectionExitLocations = botRef.Value.RoomStore.RoomConnectionFromExitLocations;
+    NativeList<Vector3> roomConnectionEnterPositions = botRef.Value.RoomStore.RoomConnectionToEnterPositions;
+    NativeList<Vector3> roomConnectionExitPositions = botRef.Value.RoomStore.RoomConnectionFromExitPositions;
     NativeList<Vector3> roomConnectionWithinPositions = botRef.Value.RoomStore.RoomConnectionFromWithinPositions;
     NativeList<bool> roomConnectionIsElevations = botRef.Value.RoomStore.RoomConnectionIsElevations;
 
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
 
     NativeReference<(bool, Vector3)> moveToPositionRef = botRef.Value.MovementStore.MoveToPositionRef;
 
@@ -25,14 +25,14 @@ internal struct SearchRoom(BotRef botRef)
     {
         for (var roomConnectionIdx = 0; roomConnectionIdx < roomConnectionEnterInstanceIds.Length; roomConnectionIdx++)
         {
-            var roomEnterPosition = roomConnectionEnterLocations[roomConnectionIdx];
+            var roomEnterPosition = roomConnectionEnterPositions[roomConnectionIdx];
 
             var cost = 0f;
             if (!roomConnectionIsElevations[roomConnectionIdx])
             {
                 cost += !obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef)
-                    ? Vector3.Distance(roomEnterPosition, roomConnectionExitLocations[roomConnectionIdx])
-                    : Vector3.Distance(roomEnterPosition, obstacleLocations[obstacleRef.Idx]);
+                    ? Vector3.Distance(roomEnterPosition, roomConnectionExitPositions[roomConnectionIdx])
+                    : Vector3.Distance(roomEnterPosition, obstaclePositions[obstacleRef.Idx]);
             }
             else
             {
@@ -52,12 +52,12 @@ internal struct SearchRoom(BotRef botRef)
 
     public void Enabling(int roomConnectionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var withinRadiusSqr = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - roomConnectionExitLocations[roomConnectionIdx]) + Mathf.Pow(1f, 2f);
+        var withinRadiusSqr = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - roomConnectionExitPositions[roomConnectionIdx]) + Mathf.Pow(1f, 2f);
         var roomExitIsWithin = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - playerPosition) < withinRadiusSqr;
 
         if (roomExitIsWithin)
         {
-            var roomEnterPosition = roomConnectionEnterLocations[roomConnectionIdx];
+            var roomEnterPosition = roomConnectionEnterPositions[roomConnectionIdx];
             if (!obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef))
             {
                 moveToPositionRef.Value = (true, roomEnterPosition);

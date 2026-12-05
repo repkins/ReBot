@@ -8,9 +8,9 @@ internal struct CallElevator(BotRef botRef)
 {
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
     NativeList<ObstacleRef> elevationCallObstacles = ObstacleStore.ElevationCallObstacles;
-    NativeList<Vector3> elevationCallInteractLocations = ObstacleStore.ElevationCallInteractLocations;
+    NativeList<Vector3> elevationCallInteractPositions = ObstacleStore.ElevationCallInteractPositions;
     NativeList<bool> elevationCallInteractAbles = ObstacleStore.ElevationCallInteractAbles;
 
     NativeReference<(bool, Vector3)> interactPositionRef = botRef.Value.InteractionStore.InteractWithPositionRef;
@@ -37,7 +37,7 @@ internal struct CallElevator(BotRef botRef)
 
     public void Enabling(int elevationCallIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var elevationCallInteractPosition = elevationCallInteractLocations[elevationCallIdx];
+        var elevationCallInteractPosition = elevationCallInteractPositions[elevationCallIdx];
         var elevationCallInteractAble = elevationCallInteractAbles[elevationCallIdx];
 
         if (Vector3.Distance(elevationCallInteractPosition, playerPosition) < 2f)
@@ -50,7 +50,7 @@ internal struct CallElevator(BotRef botRef)
             else
             {
                 var obstacleRef = elevationCallObstacles[elevationCallIdx];
-                var obstaclePosition = obstacleLocations[obstacleRef.Idx];
+                var obstaclePosition = obstaclePositions[obstacleRef.Idx];
 
                 lookAtPositionRef.Value = (true, obstaclePosition);
             }

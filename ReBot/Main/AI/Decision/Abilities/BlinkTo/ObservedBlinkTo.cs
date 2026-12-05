@@ -15,23 +15,23 @@ internal struct ObservedBlinkTo<TTarget>(BotRef botRef, TTarget target)
 
     NativeReference<(bool, Vector3)> blinkToPositionRef = botRef.Value.BlinkStore.BlinkToPositionRef;
 
-    public void Impacting(int targetLocationIdx, NativeList<ImpactingAction> impactingActions)
+    public void Impacting(int targetPositionIdx, NativeList<ImpactingAction> impactingActions)
     {
         if (isObserved)
         {
-            var targetPosition = target.Locations[targetLocationIdx];
+            var targetPosition = target.Positions[targetPositionIdx];
 
             var cost = !obstaclesByTarget.TryGetValue(targetPosition, out var obstacleRef)
                 ? remainingSecondsToBlink
                 : remainingSecondsToBlink;
 
-            impactingActions.Add(cost, ActionEnum.BlinksTo | target.Enum, targetLocationIdx);
+            impactingActions.Add(cost, ActionEnum.BlinksTo | target.Enum, targetPositionIdx);
         }
     }
 
-    public void Enabling(int targetLocationIdx, NativeList<BeliefRef> beliefsToEnable)
+    public void Enabling(int targetPositionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var targetPosition = target.Locations[targetLocationIdx];
+        var targetPosition = target.Positions[targetPositionIdx];
 
         if (!obstaclesByTarget.TryGetValue(targetPosition, out var obstacleRef))
         {

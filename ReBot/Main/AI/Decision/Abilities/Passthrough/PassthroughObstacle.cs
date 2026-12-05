@@ -8,7 +8,7 @@ internal struct PassthroughObstacle(BotRef botRef)
 {
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
 
     NativeReference<(bool, Vector3)> moveToPositionRef = botRef.Value.MovementStore.MoveToPositionRef;
@@ -23,7 +23,7 @@ internal struct PassthroughObstacle(BotRef botRef)
 
     public void Enabling(int obstacleIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var obstaclePosition = obstacleLocations[obstacleIdx];
+        var obstaclePosition = obstaclePositions[obstacleIdx];
 
         if (Vector3.Distance(obstaclePosition, playerPosition) < 2f)
         {

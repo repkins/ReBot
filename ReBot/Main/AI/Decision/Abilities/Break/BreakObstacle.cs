@@ -10,7 +10,7 @@ internal struct BreakObstacle(BotRef botRef)
 
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
 
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
 
@@ -29,7 +29,7 @@ internal struct BreakObstacle(BotRef botRef)
 
     public void Enabling(int obstacleIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var obstaclePosition = obstacleLocations[obstacleIdx];
+        var obstaclePosition = obstaclePositions[obstacleIdx];
 
         if (Vector3.Distance(obstaclePosition, playerPosition) < 2f)
         {

@@ -11,25 +11,25 @@ internal struct MoveTo<TTarget>(BotRef botRef, TTarget target) : IMoveTo
 {
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
 
     NativeReference<(bool, Vector3)> moveToPositionRef = botRef.Value.MovementStore.MoveToPositionRef;
 
-    public void Impacting(int targetLocationIdx, NativeList<ImpactingAction> impactingActions)
+    public void Impacting(int targetPositionIdx, NativeList<ImpactingAction> impactingActions)
     {
-        var targetPosition = target.Locations[targetLocationIdx];
+        var targetPosition = target.Positions[targetPositionIdx];
 
         var cost = !obstaclesByTarget.TryGetValue(targetPosition, out var obstacleRef)
             ? Vector3.Distance(targetPosition, playerPosition)
-            : Vector3.Distance(targetPosition, obstacleLocations[obstacleRef.Idx]);
+            : Vector3.Distance(targetPosition, obstaclePositions[obstacleRef.Idx]);
 
-        impactingActions.Add(cost, ActionEnum.MovesTo | target.Enum, targetLocationIdx);
+        impactingActions.Add(cost, ActionEnum.MovesTo | target.Enum, targetPositionIdx);
     }
 
-    public void Enabling(int targetLocationIdx, NativeList<BeliefRef> beliefsToEnable)
+    public void Enabling(int targetPositionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var targetPosition = target.Locations[targetLocationIdx];
+        var targetPosition = target.Positions[targetPositionIdx];
 
         if (!obstaclesByTarget.TryGetValue(targetPosition, out var obstacleRef))
         {

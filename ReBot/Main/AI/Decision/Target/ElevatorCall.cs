@@ -7,7 +7,7 @@ namespace ReBot.Main.AI.Decision.Target;
 
 internal struct ElevatorCall() : ITarget
 {
-    public NativeList<Vector3> Locations { get; } = ObstacleStore.ElevationCallInteractLocations;
+    public NativeList<Vector3> Positions { get; } = ObstacleStore.ElevationCallInteractPositions;
 
     public ActionEnum Enum { get; } = ActionEnum.ElevatorCall;
 }

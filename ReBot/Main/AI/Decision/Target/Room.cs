@@ -6,7 +6,7 @@ namespace ReBot.Main.AI.Decision.Target;
 
 internal struct Room(BotRef botRef) : ITarget
 {
-    public NativeList<Vector3> Locations { get; } = botRef.Value.RoomStore.RoomConnectionFromExitLocations;
+    public NativeList<Vector3> Positions { get; } = botRef.Value.RoomStore.RoomConnectionFromExitPositions;
 
     public ActionEnum Enum { get; } = ActionEnum.Room;
 }

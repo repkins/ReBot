@@ -184,19 +184,19 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
             var cameraPosition = bot.PlayerStore.CameraPosition;
             var cameraForward = bot.PlayerStore.CameraForward;
 
-            var enemyLocations = bot.TerminationStore.EnemyLocations;
+            var enemyPositions = bot.TerminationStore.EnemyPositions;
             var enemyVelocities = bot.TerminationStore.EnemyVelocities;
 
             var enemiesWithinSight = bot.TerminationStore.EnemiesWithinSight;
 
-            for (EnemyRef enemyRef = new(0); enemyRef.Idx < enemyLocations.Length; enemyRef.Idx++)
+            for (EnemyRef enemyRef = new(0); enemyRef.Idx < enemyPositions.Length; enemyRef.Idx++)
             {
                 if (enemiesWithinSight.Contains(enemyRef))
                 {
                     continue;
                 }
 
-                var enemyPosition = enemyLocations[enemyRef.Idx];
+                var enemyPosition = enemyPositions[enemyRef.Idx];
                 var enemyVelocity = enemyVelocities[enemyRef.Idx];
                 if (Vector3.Distance(cameraPosition, enemyPosition) < 1.5f
                     && Vector3.Dot(cameraForward, Vector3.Normalize((enemyPosition + enemyVelocity) - cameraPosition)) > 0.9f)
@@ -241,16 +241,16 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
         {
             var bot = BotStore.Bots[botIdx];
 
-            var enemyLocations = bot.TerminationStore.EnemyLocations;
+            var enemyPositions = bot.TerminationStore.EnemyPositions;
 
             var cameraPosition = bot.PlayerStore.CameraPosition;
 
             var enemiesWithinDistance = bot.TerminationStore.EnemiesWithinDistance;
             enemiesWithinDistance.Clear();
 
-            for (var enemyIdx = 0; enemyIdx < enemyLocations.Length; enemyIdx++)
+            for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
             {
-                var enemyPosition = enemyLocations[enemyIdx];
+                var enemyPosition = enemyPositions[enemyIdx];
 
                 if (Vector3.Distance(cameraPosition, enemyPosition) < 1.5f)
                 {

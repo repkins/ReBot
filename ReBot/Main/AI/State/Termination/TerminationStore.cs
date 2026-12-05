@@ -7,7 +7,7 @@ namespace ReBot.Main.AI.State.Termination;
 internal struct TerminationStore() : IDisposable
 {
     public NativeList<int> EnemyInstanceIds = new(5, Allocator.Persistent);
-    public NativeList<Vector3> EnemyLocations = new(5, Allocator.Persistent);
+    public NativeList<Vector3> EnemyPositions = new(5, Allocator.Persistent);
     public NativeList<Vector3> EnemyVelocities = new(5, Allocator.Persistent);
     public NativeList<float> EnemySensedTimes = new(5, Allocator.Persistent);
 
@@ -36,7 +36,7 @@ internal struct TerminationStore() : IDisposable
     {
         EnemyInstanceIds.RemoveAtSwapBack(enemyRef.Idx);
         EnemyVelocities.RemoveAtSwapBack(enemyRef.Idx);
-        EnemyLocations.RemoveAtSwapBack(enemyRef.Idx);
+        EnemyPositions.RemoveAtSwapBack(enemyRef.Idx);
         EnemySensedTimes.RemoveAtSwapBack(enemyRef.Idx);
     }
 
@@ -51,7 +51,7 @@ internal struct TerminationStore() : IDisposable
         enemyRef = new(EnemyInstanceIds.Length);
         EnemyInstanceIds.Add(roleInstanceId);
         EnemyVelocities.Add(Vector3.zero);
-        EnemyLocations.Add(enemyPosition);
+        EnemyPositions.Add(enemyPosition);
         EnemySensedTimes.Add(sensedTime);
 
         return true;
@@ -59,8 +59,8 @@ internal struct TerminationStore() : IDisposable
 
     public void Replace(int enemyIdx, Vector3 enemyPosition, float sensedTime)
     {
-        var prevPosition = EnemyLocations[enemyIdx];
-        EnemyLocations[enemyIdx] = enemyPosition;
+        var prevPosition = EnemyPositions[enemyIdx];
+        EnemyPositions[enemyIdx] = enemyPosition;
         EnemyVelocities[enemyIdx] = Vector3.Normalize(enemyPosition - prevPosition) * 2f;
         EnemySensedTimes[enemyIdx] = sensedTime;
 
@@ -70,7 +70,7 @@ internal struct TerminationStore() : IDisposable
     public void Dispose()
     {
         EnemyInstanceIds.Dispose();
-        EnemyLocations.Dispose();
+        EnemyPositions.Dispose();
         EnemyVelocities.Dispose();
         EnemySensedTimes.Dispose();
         EnemiesWithinSight.Dispose();

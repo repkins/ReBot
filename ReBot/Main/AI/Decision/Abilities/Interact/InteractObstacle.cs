@@ -9,7 +9,7 @@ internal struct InteractObstacle(BotRef botRef, DoorPermissionFlags rolePermissi
 {
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
+    NativeList<Vector3> obstaclePositions = ObstacleStore.ObstaclePositions;
     NativeList<DoorPermissionFlags> doorObstaclePermissions = ObstacleStore.DoorObstaclePermissions;
 
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
@@ -30,7 +30,7 @@ internal struct InteractObstacle(BotRef botRef, DoorPermissionFlags rolePermissi
 
     public void Enabling(int obstacleIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var obstacleInteractPosition = obstacleLocations[obstacleIdx];
+        var obstacleInteractPosition = obstaclePositions[obstacleIdx];
 
         if (Vector3.Distance(obstacleInteractPosition, playerPosition) < 2f)
         {

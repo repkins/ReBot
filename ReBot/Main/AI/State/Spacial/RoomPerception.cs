@@ -23,16 +23,16 @@ internal struct RoomPerception(int botCount)
                 }
 
                 bot.RoomStore.RoomConnectionToInstanceIds.Clear();
-                bot.RoomStore.RoomConnectionToEnterLocations.Clear();
-                bot.RoomStore.RoomConnectionFromExitLocations.Clear();
+                bot.RoomStore.RoomConnectionToEnterPositions.Clear();
+                bot.RoomStore.RoomConnectionFromExitPositions.Clear();
                 bot.RoomStore.RoomConnectionFromWithinPositions.Clear();
                 bot.RoomStore.RoomConnectionIsElevations.Clear();
 
                 foreach (var roomConnection in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
                 {
                     bot.RoomStore.RoomConnectionToInstanceIds.Add(roomConnection.InstanceId);
-                    bot.RoomStore.RoomConnectionToEnterLocations.Add(roomConnection.EnterPosition);
-                    bot.RoomStore.RoomConnectionFromExitLocations.Add(roomConnection.ExitPosition);
+                    bot.RoomStore.RoomConnectionToEnterPositions.Add(roomConnection.EnterPosition);
+                    bot.RoomStore.RoomConnectionFromExitPositions.Add(roomConnection.ExitPosition);
                     bot.RoomStore.RoomConnectionFromWithinPositions.Add(roomConnection.WithinPosition);
                     bot.RoomStore.RoomConnectionIsElevations.Add(roomConnection.IsElevation);
                 }
