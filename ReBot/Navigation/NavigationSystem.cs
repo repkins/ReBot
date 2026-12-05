@@ -152,10 +152,10 @@ namespace ReBot.Navigation
                         var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
                         var roomEnterPosition = doorCenterPosition + roomDirection;
                         var roomExitPosition = doorCenterPosition - roomDirection;
-                        var isElevation = false;
                         var withinPosition = doorCenterPosition;
+                        var isElevation = false;
 
-                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
+                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                     }
                 }
                 else
@@ -194,10 +194,10 @@ namespace ReBot.Navigation
                     var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
                     var roomEnterPosition = connectionPosition + roomDirection;
                     var roomExitPosition = connectionPosition - roomDirection;
-                    var isElevation = false;
                     var withinPosition = connectionPosition;
+                    var isElevation = false;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                 }
             }
 
@@ -228,13 +228,13 @@ namespace ReBot.Navigation
 
                     var roomEnterPosition = toDoorPosition + toDoor.transform.forward * 2f;
                     var roomExitPosition = fromDoorPosition + fromDoor.transform.forward;
+                    var withinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
 
                     var fromRoom = fromDoor.Rooms[0];
                     var toRoom = toDoor.Rooms[0];
                     var isElevation = true;
-                    var withinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, isElevation, withinPosition));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                 }
             }
 

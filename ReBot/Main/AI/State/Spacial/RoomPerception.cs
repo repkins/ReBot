@@ -15,32 +15,26 @@ internal struct RoomPerception(int botCount)
             var prevRoomWithin = bot.RoomStore.PrevRoomWithin;
 
             var playerPosition = bot.PlayerStore.Position;
-            if (playerPosition.TryGetRoom(out var roomWithin))
+            if (playerPosition.TryGetRoom(out var roomWithin) && prevRoomWithin != roomWithin)
             {
-                // Room change check
-                if (prevRoomWithin != null && prevRoomWithin != roomWithin)
+                if (prevRoomWithin != null)
                 {
                     bot.RoomStore.RoomLastVisitTime[prevRoomWithin.GetInstanceID()] = Time.time;
                 }
 
-                bot.RoomStore.RoomEnterInstanceIds.Clear();
-                bot.RoomStore.RoomEnterLocations.Clear();
-                bot.RoomStore.RoomExitLocations.Clear();
-                bot.RoomStore.RoomExitIsWithins.Clear();
-                bot.RoomStore.RoomIsElevations.Clear();
+                bot.RoomStore.RoomConnectionToInstanceIds.Clear();
+                bot.RoomStore.RoomConnectionToEnterLocations.Clear();
+                bot.RoomStore.RoomConnectionFromExitLocations.Clear();
+                bot.RoomStore.RoomConnectionFromWithinPositions.Clear();
+                bot.RoomStore.RoomConnectionIsElevations.Clear();
 
-                foreach (var (roomIntanceId, roomEnterPosition, roomExitPosition, isElevation, withinPosition) in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
+                foreach (var roomConnection in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
                 {
-                    bot.RoomStore.RoomEnterInstanceIds.Add(roomIntanceId);
-                    bot.RoomStore.RoomEnterLocations.Add(roomEnterPosition);
-                    bot.RoomStore.RoomExitLocations.Add(roomExitPosition);
-
-                    var withinRadiusSqr = Vector3.SqrMagnitude(withinPosition - roomExitPosition) + Mathf.Pow(1f, 2f);
-                    var roomExitIsWithin = Vector3.SqrMagnitude(playerPosition - withinPosition) < withinRadiusSqr;
-                    bot.RoomStore.RoomExitIsWithins.Add(roomExitIsWithin);
-
-                    var roomIsElevation = isElevation;
-                    bot.RoomStore.RoomIsElevations.Add(roomIsElevation);
+                    bot.RoomStore.RoomConnectionToInstanceIds.Add(roomConnection.InstanceId);
+                    bot.RoomStore.RoomConnectionToEnterLocations.Add(roomConnection.EnterPosition);
+                    bot.RoomStore.RoomConnectionFromExitLocations.Add(roomConnection.ExitPosition);
+                    bot.RoomStore.RoomConnectionFromWithinPositions.Add(roomConnection.WithinPosition);
+                    bot.RoomStore.RoomConnectionIsElevations.Add(roomConnection.IsElevation);
                 }
             }
 

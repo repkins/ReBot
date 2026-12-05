@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ReBot.Navigation;
 
 using DestinationTuple = (Vector3 Outside, Vector3 Inside, int LinkInstanceId);
-using RoomConnection = (int ToInstanceId, Vector3 EnterPosition, Vector3 ExitPosition, bool IsElevation, Vector3 WithinPosition);
+using RoomConnection = (int InstanceId, Vector3 EnterPosition, Vector3 ExitPosition, Vector3 WithinPosition, bool IsElevation);
 
 internal static class NavigationStore
 {

@@ -6,13 +6,15 @@ namespace ReBot.Main.AI.Decision.Abilities;
 
 internal struct SearchRoom(BotRef botRef)
 {
+    Vector3 playerPosition = botRef.Value.PlayerStore.Position;
+
     NativeHashMap<int, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
 
-    NativeList<int> roomEnterInstanceIds = botRef.Value.RoomStore.RoomEnterInstanceIds;
-    NativeList<Vector3> roomEnterLocations = botRef.Value.RoomStore.RoomEnterLocations;
-    NativeList<Vector3> roomExitLocations = botRef.Value.RoomStore.RoomExitLocations;
-    NativeList<bool> roomExitIsWithins = botRef.Value.RoomStore.RoomExitIsWithins;
-    NativeList<bool> roomIsElevations = botRef.Value.RoomStore.RoomIsElevations;
+    NativeList<int> roomConnectionEnterInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
+    NativeList<Vector3> roomConnectionEnterLocations = botRef.Value.RoomStore.RoomConnectionToEnterLocations;
+    NativeList<Vector3> roomConnectionExitLocations = botRef.Value.RoomStore.RoomConnectionFromExitLocations;
+    NativeList<Vector3> roomConnectionWithinPositions = botRef.Value.RoomStore.RoomConnectionFromWithinPositions;
+    NativeList<bool> roomConnectionIsElevations = botRef.Value.RoomStore.RoomConnectionIsElevations;
 
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
     NativeList<Vector3> obstacleLocations = ObstacleStore.ObstacleLocations;
@@ -21,15 +23,15 @@ internal struct SearchRoom(BotRef botRef)
 
     public void Impacting(NativeList<ImpactingAction> impactingActions)
     {
-        for (var roomIdx = 0; roomIdx < roomEnterInstanceIds.Length; roomIdx++)
+        for (var roomConnectionIdx = 0; roomConnectionIdx < roomConnectionEnterInstanceIds.Length; roomConnectionIdx++)
         {
-            var roomEnterPosition = roomEnterLocations[roomIdx];
+            var roomEnterPosition = roomConnectionEnterLocations[roomConnectionIdx];
 
             var cost = 0f;
-            if (!roomIsElevations[roomIdx])
+            if (!roomConnectionIsElevations[roomConnectionIdx])
             {
                 cost += !obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef)
-                    ? Vector3.Distance(roomEnterPosition, roomExitLocations[roomIdx])
+                    ? Vector3.Distance(roomEnterPosition, roomConnectionExitLocations[roomConnectionIdx])
                     : Vector3.Distance(roomEnterPosition, obstacleLocations[obstacleRef.Idx]);
             }
             else
@@ -40,19 +42,22 @@ internal struct SearchRoom(BotRef botRef)
             }
 
             var multiplier = 10f; // cost multiplier is odds of seeing enemies
-            multiplier += roomLastVisitTime.TryGetValue(roomEnterInstanceIds[roomIdx], out var time)
+            multiplier += roomLastVisitTime.TryGetValue(roomConnectionEnterInstanceIds[roomConnectionIdx], out var time)
                 ? 1f / ((Time.time - time) / 300f) // 300 secs = 5 mins
                 : 0f;
 
-            impactingActions.Add(cost, multiplier, ActionEnum.Searches | ActionEnum.Room, roomIdx);
+            impactingActions.Add(cost, multiplier, ActionEnum.Searches | ActionEnum.Room, roomConnectionIdx);
         }
     }
 
-    public void Enabling(int roomIdx, NativeList<BeliefRef> beliefsToEnable)
+    public void Enabling(int roomConnectionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        if (roomExitIsWithins[roomIdx])
+        var withinRadiusSqr = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - roomConnectionExitLocations[roomConnectionIdx]) + Mathf.Pow(1f, 2f);
+        var roomExitIsWithin = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - playerPosition) < withinRadiusSqr;
+
+        if (roomExitIsWithin)
         {
-            var roomEnterPosition = roomEnterLocations[roomIdx];
+            var roomEnterPosition = roomConnectionEnterLocations[roomConnectionIdx];
             if (!obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef))
             {
                 moveToPositionRef.Value = (true, roomEnterPosition);
@@ -64,7 +69,7 @@ internal struct SearchRoom(BotRef botRef)
         }
         else
         {
-            beliefsToEnable.Add(new(BeliefEnum.WithinRoomExit, roomIdx));
+            beliefsToEnable.Add(new(BeliefEnum.WithinRoomExit, roomConnectionIdx));
         }
     }
 }
