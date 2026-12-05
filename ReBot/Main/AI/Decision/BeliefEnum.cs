@@ -8,7 +8,7 @@ internal enum BeliefEnum : byte
 
     UnobstructingObstacle,
 
-    WithinRoom,
+    WithinRoomExit,
     WithinObstacle,
     WithinEmergencyRelease,
     WithinElevator,

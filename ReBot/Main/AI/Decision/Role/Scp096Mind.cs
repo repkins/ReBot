@@ -135,7 +135,7 @@ internal struct Scp096Mind(BotRef botRef) : IMind
                 searchRoom.Impacting(impactingActions);
 
                 break;
-            case BeliefEnum.WithinRoom:
+            case BeliefEnum.WithinRoomExit:
                 moveToRoom.Impacting(beliefRef.Idx, impactingActions);
 
                 break;
