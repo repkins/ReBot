@@ -10,10 +10,10 @@ internal struct SearchRoom(BotRef botRef)
 
     NativeHashMap<int, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
 
-    NativeList<int> roomConnectionEnterInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
-    NativeList<Vector3> roomConnectionEnterPositions = botRef.Value.RoomStore.RoomConnectionToEnterPositions;
-    NativeList<Vector3> roomConnectionExitPositions = botRef.Value.RoomStore.RoomConnectionFromExitPositions;
-    NativeList<Vector3> roomConnectionWithinPositions = botRef.Value.RoomStore.RoomConnectionFromWithinPositions;
+    NativeList<int> roomConnectionToInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
+    NativeList<Vector3> roomConnectionToEnterPositions = botRef.Value.RoomStore.RoomConnectionToEnterPositions;
+    NativeList<Vector3> roomConnectionFromExitPositions = botRef.Value.RoomStore.RoomConnectionFromExitPositions;
+    NativeList<Vector3> roomConnectionFromWithinPositions = botRef.Value.RoomStore.RoomConnectionFromWithinPositions;
     NativeList<bool> roomConnectionIsElevations = botRef.Value.RoomStore.RoomConnectionIsElevations;
 
     NativeHashMap<Vector3, ObstacleRef> obstaclesByTarget = botRef.Value.ObstacleStore.ObstaclesByTarget;
@@ -23,15 +23,15 @@ internal struct SearchRoom(BotRef botRef)
 
     public void Impacting(NativeList<ImpactingAction> impactingActions)
     {
-        for (var roomConnectionIdx = 0; roomConnectionIdx < roomConnectionEnterInstanceIds.Length; roomConnectionIdx++)
+        for (var roomConnectionIdx = 0; roomConnectionIdx < roomConnectionToInstanceIds.Length; roomConnectionIdx++)
         {
-            var roomEnterPosition = roomConnectionEnterPositions[roomConnectionIdx];
+            var roomEnterPosition = roomConnectionToEnterPositions[roomConnectionIdx];
 
             var cost = 0f;
             if (!roomConnectionIsElevations[roomConnectionIdx])
             {
                 cost += !obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef)
-                    ? Vector3.Distance(roomEnterPosition, roomConnectionExitPositions[roomConnectionIdx])
+                    ? Vector3.Distance(roomEnterPosition, roomConnectionFromExitPositions[roomConnectionIdx])
                     : Vector3.Distance(roomEnterPosition, obstaclePositions[obstacleRef.Idx]);
             }
             else
@@ -42,7 +42,7 @@ internal struct SearchRoom(BotRef botRef)
             }
 
             var multiplier = 10f; // cost multiplier is odds of seeing enemies
-            multiplier += roomLastVisitTime.TryGetValue(roomConnectionEnterInstanceIds[roomConnectionIdx], out var time)
+            multiplier += roomLastVisitTime.TryGetValue(roomConnectionToInstanceIds[roomConnectionIdx], out var time)
                 ? 1f / ((Time.time - time) / 300f) // 300 secs = 5 mins
                 : 0f;
 
@@ -52,24 +52,25 @@ internal struct SearchRoom(BotRef botRef)
 
     public void Enabling(int roomConnectionIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var withinRadiusSqr = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - roomConnectionExitPositions[roomConnectionIdx]) + Mathf.Pow(1f, 2f);
-        var roomExitIsWithin = Vector3.SqrMagnitude(roomConnectionWithinPositions[roomConnectionIdx] - playerPosition) < withinRadiusSqr;
+        var roomEnterPosition = roomConnectionToEnterPositions[roomConnectionIdx];
 
-        if (roomExitIsWithin)
+        if (!obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef))
         {
-            var roomEnterPosition = roomConnectionEnterPositions[roomConnectionIdx];
-            if (!obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef))
+            var withinRadius = Vector3.Distance(roomConnectionFromWithinPositions[roomConnectionIdx], roomConnectionFromExitPositions[roomConnectionIdx]) + 1f;
+            var exitIsWithin = Vector3.SqrMagnitude(roomConnectionFromWithinPositions[roomConnectionIdx] - playerPosition) < Mathf.Pow(withinRadius, 2f);
+
+            if (exitIsWithin)
             {
                 moveToPositionRef.Value = (true, roomEnterPosition);
             }
             else
             {
-                beliefsToEnable.Add(new(BeliefEnum.UnobstructingObstacle, obstacleRef.Idx));
+                beliefsToEnable.Add(new(BeliefEnum.WithinRoomExit, roomConnectionIdx));
             }
         }
         else
         {
-            beliefsToEnable.Add(new(BeliefEnum.WithinRoomExit, roomConnectionIdx));
+            beliefsToEnable.Add(new(BeliefEnum.UnobstructingObstacle, obstacleRef.Idx));
         }
     }
 }

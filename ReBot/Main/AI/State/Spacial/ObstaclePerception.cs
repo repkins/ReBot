@@ -200,7 +200,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
     public JobHandle PrepareSensableObstacles()
     {
         ProcessStoredObstacles();
-        ProcessNavigationPathCells();
+        ProcessNavigationPath();
         var raycastBatchHandles = ProcessSightObstacles();
 
         return JobHandle.CombineDependencies(raycastBatchHandles);
@@ -234,7 +234,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
         }
     }
 
-    private void ProcessNavigationPathCells()
+    private void ProcessNavigationPath()
     {
         for (int botIdx = 0; botIdx < botCount; botIdx++)
         {
@@ -261,10 +261,10 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 var navMeshCorners = navMeshPath.corners;
                 for (int idx = navMeshCorners.Length - 1; idx >= 1; idx--)
                 {
-                    var cornerPosition = navMeshCorners[idx];
-                    var prevCornerPosition = navMeshCorners[idx - 1];
+                    var cornerPositionWithOffset = navMeshCorners[idx] + Vector3.up * navMeshAgent.baseOffset;
+                    var prevCornerPositionWithOffset = navMeshCorners[idx - 1] + Vector3.up * navMeshAgent.baseOffset;
 
-                    if (Physics.Linecast(prevCornerPosition, cornerPosition, out var hitInfo, LayerMask.GetMask("Door"))
+                    if (Physics.Linecast(prevCornerPositionWithOffset, cornerPositionWithOffset, out var hitInfo, LayerMask.GetMask("Door"))
                         && hitInfo.collider.GetComponentInParent<DoorVariant>() is DoorVariant door
                         && ObstacleStore.ObstaclesByInstanceId.TryGetValue(door.GetInstanceID(), out var obstacleRef))
                     {

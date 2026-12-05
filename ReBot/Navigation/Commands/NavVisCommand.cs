@@ -6,9 +6,9 @@ using System;
 namespace ReBot.Navigation.Commands
 {
     [CommandHandler(typeof(Nav))]
-    internal class NavVisualizeCommand : ICommand
+    internal class NavVisCommand : ICommand
     {
-        public string Command { get; } = "visualize";
+        public string Command { get; } = "vis";
 
         public string[] Aliases { get; } = [];
 

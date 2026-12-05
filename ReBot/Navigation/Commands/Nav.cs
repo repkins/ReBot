@@ -15,7 +15,7 @@ namespace ReBot.Navigation.Commands
 
         public override void LoadGeneratedCommands()
         {
-            this.RegisterCommand(new NavVisualizeCommand());
+            this.RegisterCommand(new NavVisCommand());
             this.RegisterCommand(new NavReinitCommand());
             this.RegisterCommand(new NavTraceCommand());
             //this.RegisterCommand(new NavCell());

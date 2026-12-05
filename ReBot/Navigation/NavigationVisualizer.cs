@@ -16,7 +16,7 @@ internal static class NavigationVisualizer
     public static Vector3? CachedPosition { get; set; }
     public static NavMeshPath TracePath { get; } = new NavMeshPath();
 
-    private static readonly float linesDurationSeconds = 1f;
+    private static readonly float linesDurationSeconds = 1.5f;
 
     private static CoroutineHandle handle;
     private static CoroutineHandle handle2;
@@ -100,9 +100,12 @@ internal static class NavigationVisualizer
         foreach (var keyValue in NavigationStore.RoomConnectionsByRoom)
         {
             keyValue.GetKeyValue(out var _, out var valueTuple);
-            var (_, enterPos, exitPos, _, _) = valueTuple;
+            var (_, enterPos, exitPos, withinPos, _) = valueTuple;
 
             DrawableLines.GenerateLine(linesDurationSeconds, enterPos, exitPos);
+
+            var withinRadius = Vector3.Distance(withinPos, exitPos) + 1f;
+            DrawableLines.GenerateSphere(withinPos, withinRadius, linesDurationSeconds);
         }
     }
 
