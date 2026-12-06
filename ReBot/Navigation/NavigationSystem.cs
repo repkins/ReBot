@@ -67,7 +67,9 @@ namespace ReBot.Navigation
 
         public void InitializeMeshes()
         {
-            Debug.Log($"Adding NavMeshModifiers to doors for exclusion");
+            var mapgenRoot = GameObject.Find("MapgenRoot");
+
+            Debug.Log($"Adding NavMeshModifiers to doors and make areas non-walkable at locked doors");
 
             var stringBuilder = new StringBuilder();
             foreach (var door in DoorVariant.AllDoors)
@@ -80,6 +82,14 @@ namespace ReBot.Navigation
                 var doorGameObject = door.gameObject;
                 var navMeshModifier = doorGameObject.AddComponent<NavMeshModifier>();
                 navMeshModifier.ignoreFromBuild = true;
+
+                if (door.ActiveLocks > 0)
+                {
+                    var navMeshModifierVolume = mapgenRoot.AddComponent<NavMeshModifierVolume>();
+                    navMeshModifierVolume.area = NavMesh.GetAreaFromName("Not Walkable");
+                    navMeshModifierVolume.center = door.transform.position;
+                    navMeshModifierVolume.size = door.transform.right * 2f + Vector3.up + door.transform.forward * 0.1f;
+                }
             }
 
             var elevatorGroups = Enum.GetValues(typeof(ElevatorGroup));
@@ -103,7 +113,6 @@ namespace ReBot.Navigation
                 navMeshModifier.ignoreFromBuild = true;
             }
 
-            var mapgenRoot = GameObject.Find("MapgenRoot");
             var mapNavMeshSurface = mapgenRoot.AddComponent<NavMeshSurface>();
             mapNavMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             mapNavMeshSurface.collectObjects = CollectObjects.All;
@@ -165,7 +174,7 @@ namespace ReBot.Navigation
                         .Select(c => c.Child.GetComponentInChildren<EmergencyDoorRelease>())
                         .FirstOrDefault(c => c && Vector3.Distance(c.transform.position, door.transform.position) < 5f);
 
-                    Debug.Log($"{door.Rooms[0].gameObject.name}, {door.gameObject.name}, {door.RequiredPermissions.RequiredPermissions}, {emergencyRelease?.gameObject.name}");
+                    Debug.Log($"{door.Rooms[0].gameObject.name}, {door.gameObject.name}, {door.RequiredPermissions.RequiredPermissions}, {(DoorLockReason)door.ActiveLocks}, {emergencyRelease?.gameObject.name}");
 
                     var doorInstanceId = door.GetInstanceID();
                     NavigationStore.SolidObstaclesByInstancedIds.Add(doorInstanceId, (door.transform, emergencyRelease));

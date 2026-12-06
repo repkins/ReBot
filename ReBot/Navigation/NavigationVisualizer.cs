@@ -21,6 +21,7 @@ internal static class NavigationVisualizer
     private static CoroutineHandle handle;
     private static CoroutineHandle handle2;
     private static CoroutineHandle handle3;
+    private static CoroutineHandle handle4;
 
     public static void Enable(Player player)
     {
@@ -29,20 +30,25 @@ internal static class NavigationVisualizer
         handle = Timing.RunCoroutine(RunOncePerSecond(UpdateTriangulation));
         handle2 = Timing.RunCoroutine(RunOncePerSecond(UpdatePath));
         handle3 = Timing.RunCoroutine(RunOncePerSecond(UpdateConnectors));
+        handle4 = Timing.RunCoroutine(RunOncePerSecond(UpdateDoorPassages));
     }
 
     public static void Disable()
     {
         Player = null;
 
-        Timing.KillCoroutines(handle, handle2, handle3);
+        Timing.KillCoroutines(handle, handle2, handle3, handle4);
     }
 
     private static void UpdateTriangulation()
     {
         var triangulation = NavMesh.CalculateTriangulation();
+
         for (int idx = 0; idx < triangulation.indices.Length; idx += 3)
         {
+            var triangleIdx = idx / 3;
+            var areaIdx = triangulation.areas[triangleIdx];
+
             Span<int> vertexIndices = [
                 triangulation.indices[idx + 0],
                 triangulation.indices[idx + 1],
@@ -60,7 +66,15 @@ internal static class NavigationVisualizer
                 continue;
             }
 
-            DrawableLines.GenerateLine(linesDurationSeconds, Color.green, vertexPositions);
+            var lineColor = areaIdx switch
+            {
+                0 => Color.green,   // Walkable
+                1 => Color.red,     // Not Walkable
+                2 => Color.blue,    // Jump
+                _ => Color.gray,
+            };
+
+            DrawableLines.GenerateLine(linesDurationSeconds, lineColor, vertexPositions);
         }
 
         var mapgenRoot = GameObject.Find("MapgenRoot");
@@ -106,6 +120,20 @@ internal static class NavigationVisualizer
 
             var withinRadius = Vector3.Distance(withinPos, exitPos) + 1f;
             DrawableLines.GenerateSphere(withinPos, withinRadius, linesDurationSeconds);
+        }
+    }
+
+    private static void UpdateDoorPassages()
+    {
+        var mapgenRoot = GameObject.Find("MapgenRoot");
+        var navMeshVolumes = mapgenRoot.GetComponents<NavMeshModifierVolume>();
+
+        foreach (var navMeshVolume in navMeshVolumes)
+        {
+            var center = navMeshVolume.center;
+            var size = navMeshVolume.size;
+
+            DrawableLines.GenerateBounds(new(center, size), linesDurationSeconds, Color.cyan);
         }
     }
 
