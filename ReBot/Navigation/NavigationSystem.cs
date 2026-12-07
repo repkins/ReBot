@@ -117,10 +117,12 @@ namespace ReBot.Navigation
             mapNavMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             mapNavMeshSurface.collectObjects = CollectObjects.All;
             mapNavMeshSurface.layerMask = LayerMask.GetMask("Default", "Fence", "Glass");
+            mapNavMeshSurface.generateLinks = true;
 
             Debug.Log($"navMeshSurface.useGeometry = {mapNavMeshSurface.useGeometry}");
             Debug.Log($"navMeshSurface.collectObjects = {mapNavMeshSurface.collectObjects}");
             Debug.Log($"navMeshSurface.layerMask = {mapNavMeshSurface.layerMask}");
+            Debug.Log($"navMeshSurface.generateLinks = {mapNavMeshSurface.generateLinks}");
 
             var buildSettings = mapNavMeshSurface.GetBuildSettings();
             Debug.Log($"buildSettings.agentRadius = {buildSettings.agentRadius}");
