@@ -8,9 +8,9 @@ internal struct SearchRoom(BotRef botRef)
 {
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
-    NativeHashMap<int, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
+    NativeHashMap<EntityId, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
 
-    NativeList<int> roomConnectionToInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
+    NativeList<EntityId> roomConnectionToInstanceIds = botRef.Value.RoomStore.RoomConnectionToInstanceIds;
     NativeList<Vector3> roomConnectionToEnterPositions = botRef.Value.RoomStore.RoomConnectionToEnterPositions;
     NativeList<Vector3> roomConnectionFromExitPositions = botRef.Value.RoomStore.RoomConnectionFromExitPositions;
     NativeList<Vector3> roomConnectionFromWithinPositions = botRef.Value.RoomStore.RoomConnectionFromWithinPositions;

@@ -293,7 +293,7 @@ namespace ReBot.Navigation
                     linksPositionOutside[idx] = doorPositions[idx] + doorForwards[idx];
                 }
 
-                Span<(int In, int Out)> navMeshLinkInstanceIds = stackalloc (int, int)[2];
+                Span<(EntityId In, EntityId Out)> navMeshLinkInstanceIds = stackalloc (EntityId, EntityId)[2];
                 for (var idx = 0; idx < 2; idx++)
                 {
                     // Entering

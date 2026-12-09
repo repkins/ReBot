@@ -8,9 +8,9 @@ namespace ReBot.Main.AI.State.Spacial;
 internal struct RoomStore() : IDisposable
 {
     public RoomIdentifier PrevRoomWithin;
-    public NativeHashMap<int, float> RoomLastVisitTime = new(10, Allocator.Persistent);
+    public NativeHashMap<EntityId, float> RoomLastVisitTime = new(10, Allocator.Persistent);
 
-    public NativeList<int> RoomConnectionToInstanceIds = new(Allocator.Persistent);
+    public NativeList<EntityId> RoomConnectionToInstanceIds = new(Allocator.Persistent);
     public NativeList<Vector3> RoomConnectionToEnterPositions = new(Allocator.Persistent);
     public NativeList<Vector3> RoomConnectionFromExitPositions = new(Allocator.Persistent);
     public NativeList<Vector3> RoomConnectionFromWithinPositions = new(Allocator.Persistent);

@@ -6,7 +6,7 @@ namespace ReBot.Main.AI.State.Termination;
 
 internal struct TerminationStore() : IDisposable
 {
-    public NativeList<int> EnemyInstanceIds = new(5, Allocator.Persistent);
+    public NativeList<EntityId> EnemyInstanceIds = new(5, Allocator.Persistent);
     public NativeList<Vector3> EnemyPositions = new(5, Allocator.Persistent);
     public NativeList<Vector3> EnemyVelocities = new(5, Allocator.Persistent);
     public NativeList<float> EnemySensedTimes = new(5, Allocator.Persistent);
@@ -17,7 +17,7 @@ internal struct TerminationStore() : IDisposable
 
     public NativeList<(Vector3, Vector3)> ChangedTargetPositions = new(1, Allocator.Persistent);
 
-    public bool ReplaceOrAddEnemy(int roleInstanceId, Vector3 enemyPosition, float sensedTime, out EnemyRef enemyRef)
+    public bool ReplaceOrAddEnemy(EntityId roleInstanceId, Vector3 enemyPosition, float sensedTime, out EnemyRef enemyRef)
     {
         if (EnemyInstanceIds.IndexOf(roleInstanceId) is var existingEnemyIdx && existingEnemyIdx > -1)
         {
@@ -40,7 +40,7 @@ internal struct TerminationStore() : IDisposable
         EnemySensedTimes.RemoveAtSwapBack(enemyRef.Idx);
     }
 
-    public bool Add(int roleInstanceId, Vector3 enemyPosition, float sensedTime, out EnemyRef enemyRef)
+    public bool Add(EntityId roleInstanceId, Vector3 enemyPosition, float sensedTime, out EnemyRef enemyRef)
     {
         if (EnemyInstanceIds.Length >= EnemyInstanceIds.Capacity)
         {

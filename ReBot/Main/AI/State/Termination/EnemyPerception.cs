@@ -13,7 +13,7 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
 {
     struct EnemySightBot()
     {
-        public NativeHashSet<int> otherEnemyPlayersInstanceIds = new(maxHits, Allocator.Temp);
+        public NativeHashSet<EntityId> otherEnemyPlayersInstanceIds = new(maxHits, Allocator.Temp);
         public NativeList<Vector3> enemyPlayerPositions = new(Allocator.Temp);
 
         public NativeList<int> enemyWithinFovTargets = new(maxHits, Allocator.Temp);

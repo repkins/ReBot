@@ -14,10 +14,10 @@ internal struct ObstacleStore() : IDisposable
     public static readonly NativeList<bool> DoorObstacleEmergencyReleaseHasPositions = new(Allocator.Persistent);
     public static readonly NativeList<Vector3> DoorObstacleEmergencyReleasePositions = new(Allocator.Persistent);
 
-    public static readonly NativeHashMap<int, ObstacleRef> ObstaclesByInstanceId = new(8, Allocator.Persistent);
-    public static readonly Dictionary<ObstacleRef, int> InstanceIdsByObstacle = [];
+    public static readonly NativeHashMap<EntityId, ObstacleRef> ObstaclesByInstanceId = new(8, Allocator.Persistent);
+    public static readonly Dictionary<ObstacleRef, EntityId> InstanceIdsByObstacle = [];
 
-    public static readonly NativeHashMap<int, ObstacleRef> ElevationTravelObstaclesByLink = new(5, Allocator.Persistent);
+    public static readonly NativeHashMap<EntityId, ObstacleRef> ElevationTravelObstaclesByLink = new(5, Allocator.Persistent);
     public static readonly NativeList<ObstacleRef> ElevationTravelObstacles = new(Allocator.Persistent);
     public static readonly NativeList<Vector3> ElevationTravelInsidePositions = new(Allocator.Persistent);
     [Obsolete]
@@ -29,7 +29,7 @@ internal struct ObstacleStore() : IDisposable
 
     [Obsolete]
     public static readonly NativeHashMap<Vector3, ObstacleRef> ElevationCallObstaclesByInsidePosition = new(5, Allocator.Persistent);
-    public static readonly NativeHashMap<int, ObstacleRef> ElevationCallObstaclesByLink = new(5, Allocator.Persistent);
+    public static readonly NativeHashMap<EntityId, ObstacleRef> ElevationCallObstaclesByLink = new(5, Allocator.Persistent);
     public static readonly NativeList<ObstacleRef> ElevationCallObstacles = new(Allocator.Persistent);
     public static readonly NativeList<Vector3> ElevationCallInteractPositions = new(Allocator.Persistent);
     public static readonly List<ElevatorPanel> ElevationCallInteractPanels = [];
