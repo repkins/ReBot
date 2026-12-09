@@ -75,7 +75,7 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
             for (int hitIdx = 0; hitIdx < maxHits; hitIdx++)
             {
                 var hit = overlapSphereResults[botIdx * maxHits + hitIdx];
-                if (hit.instanceID == 0)
+                if (!hit.entityId.IsValid())
                 {
                     break;
                 }
@@ -84,7 +84,7 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
                     && fpcRole.Team.GetFaction() != playerHub.GetFaction()
                     && fpcRole.Team.GetFaction() != Faction.Unclassified)
                 {
-                    if (otherEnemyPlayersInstanceIds.Add(fpcRole.GetInstanceID()))
+                    if (otherEnemyPlayersInstanceIds.Add(fpcRole.GetEntityId()))
                     {
                         enemyPlayerPositions.Add(fpcRole.FpcModule.Position);
                     }
@@ -158,12 +158,12 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
                 }
 
                 if (raycastHit.collider.gameObject.GetComponent<PlayerRoleManager>()?.CurrentRole is not FpcStandardRoleBase fpcRole
-                    || !otherEnemyPlayersInstanceIds.Contains(fpcRole.GetInstanceID()))
+                    || !otherEnemyPlayersInstanceIds.Contains(fpcRole.GetEntityId()))
                 {
                     continue;
                 }
 
-                var roleInstanceId = fpcRole.GetInstanceID();
+                var roleInstanceId = fpcRole.GetEntityId();
                 var enemyPosition = enemyPlayerPositions[enemySightIdx];
                 var enemySensedTime = Time.time;
 
@@ -268,7 +268,7 @@ internal struct EnemyPerception(int botCount, float maxSightDistance, LayerMask 
             return;
         }
 
-        var roleInstanceId = fpcRole.GetInstanceID();
+        var roleInstanceId = fpcRole.GetEntityId();
 
         for (int botIdx = 0; botIdx < BotStore.Bots.Count; botIdx++)
         {

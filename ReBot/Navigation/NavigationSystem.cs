@@ -149,7 +149,7 @@ namespace ReBot.Navigation
                     var doorCenterPosition = door.transform.position + Vector3.up;  // assuming pivot point is located at the bottom of all doors
 
                     // Add to obstacles
-                    var doorInstanceId = door.GetInstanceID();
+                    var doorInstanceId = door.GetEntityId();
                     NavigationStore.SolidObstaclesByInstancedIds.Add(doorInstanceId, (door.transform, default));
 
                     // Add to connections
@@ -166,7 +166,7 @@ namespace ReBot.Navigation
                         var withinPosition = doorCenterPosition;
                         var isElevation = false;
 
-                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+                        NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetEntityId(), (toRoom.GetEntityId(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                     }
                 }
                 else
@@ -178,7 +178,7 @@ namespace ReBot.Navigation
 
                     Debug.Log($"{door.Rooms[0].gameObject.name}, {door.gameObject.name}, {door.RequiredPermissions.RequiredPermissions}, {(DoorLockReason)door.ActiveLocks}, {emergencyRelease?.gameObject.name}");
 
-                    var doorInstanceId = door.GetInstanceID();
+                    var doorInstanceId = door.GetEntityId();
                     NavigationStore.SolidObstaclesByInstancedIds.Add(doorInstanceId, (door.transform, emergencyRelease));
                 }
             }
@@ -208,7 +208,7 @@ namespace ReBot.Navigation
                     var withinPosition = connectionPosition;
                     var isElevation = false;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetEntityId(), (toRoom.GetEntityId(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                 }
             }
 
@@ -245,7 +245,7 @@ namespace ReBot.Navigation
                     var toRoom = toDoor.Rooms[0];
                     var isElevation = true;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetEntityId(), (toRoom.GetEntityId(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
                 }
             }
 
@@ -254,7 +254,7 @@ namespace ReBot.Navigation
             {
                 Debug.Log($"{teslaGate.Room.gameObject.name}, {teslaGate.gameObject.name}");
 
-                var instanceId = teslaGate.GetInstanceID();
+                var instanceId = teslaGate.GetEntityId();
                 NavigationStore.TeslaGateObstaclesByInstanceId.Add(instanceId, teslaGate.transform);
             }
 
@@ -305,7 +305,7 @@ namespace ReBot.Navigation
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
 
-                    navMeshLinkInstanceIds[idx].In = elevationMeshLink.GetInstanceID();
+                    navMeshLinkInstanceIds[idx].In = elevationMeshLink.GetEntityId();
 
                     var elevationMeshLinkValid = NavMesh.IsLinkValid(elevationMeshLink.Instance);
                     Debug.Log($"{group} elevation entering nav link added between {linksPositionOutside[idx]} and {linksPositionInside[idx]} which is {(elevationMeshLinkValid ? "valid" : "invalid")}");
@@ -319,7 +319,7 @@ namespace ReBot.Navigation
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
 
-                    navMeshLinkInstanceIds[idx].Out = elevationMeshLink.GetInstanceID();
+                    navMeshLinkInstanceIds[idx].Out = elevationMeshLink.GetEntityId();
 
                     elevationMeshLinkValid = NavMesh.IsLinkValid(elevationMeshLink.Instance);
                     Debug.Log($"{group} elevation exiting nav link added between {linksPositionInside[idx]} and {linksPositionOutside[idx]} which is {(elevationMeshLinkValid ? "valid" : "invalid")}");

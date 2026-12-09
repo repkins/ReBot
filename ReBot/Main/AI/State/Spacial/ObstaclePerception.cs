@@ -246,12 +246,12 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 var navMeshLinkData = navMeshAgent.isOnOffMeshLink ? navMeshAgent.currentOffMeshLinkData : navMeshAgent.nextOffMeshLinkData;
                 if (navMeshLinkData.valid)
                 {
-                    if (ObstacleStore.ElevationCallObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetInstanceID(), out var callObstacleRef))
+                    if (ObstacleStore.ElevationCallObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetEntityId(), out var callObstacleRef))
                     {
                         var obstaclePosition = ObstacleStore.ObstaclePositions[callObstacleRef.Idx];
                         obstacleBots[botIdx].AddElevationCallObstacle(callObstacleRef, currentGoalPos, obstaclePosition);
                     }
-                    else if (ObstacleStore.ElevationTravelObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetInstanceID(), out var travelObstacleRef))
+                    else if (ObstacleStore.ElevationTravelObstaclesByLink.TryGetValue(navMeshLinkData.owner.GetEntityId(), out var travelObstacleRef))
                     {
                         obstacleBots[botIdx].AddElevationTravelObstacle(travelObstacleRef, currentGoalPos);
                     }
@@ -266,7 +266,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
                     if (Physics.Linecast(prevCornerPositionWithOffset, cornerPositionWithOffset, out var hitInfo, LayerMask.GetMask("Door"))
                         && hitInfo.collider.GetComponentInParent<DoorVariant>() is DoorVariant door
-                        && ObstacleStore.ObstaclesByInstanceId.TryGetValue(door.GetInstanceID(), out var obstacleRef))
+                        && ObstacleStore.ObstaclesByInstanceId.TryGetValue(door.GetEntityId(), out var obstacleRef))
                     {
                         var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
                         if (obstaclePosition == currentGoalPos)
@@ -526,7 +526,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             return;
         }
 
-        var doorInstanceId = door.GetInstanceID();
+        var doorInstanceId = door.GetEntityId();
 
         for (int botIdx = 0; botIdx < BotStore.Bots.Count; botIdx++)
         {

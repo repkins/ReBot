@@ -19,7 +19,7 @@ internal struct RoomPerception(int botCount)
             {
                 if (prevRoomWithin != null)
                 {
-                    bot.RoomStore.RoomLastVisitTime[prevRoomWithin.GetInstanceID()] = Time.time;
+                    bot.RoomStore.RoomLastVisitTime[prevRoomWithin.GetEntityId()] = Time.time;
                 }
 
                 bot.RoomStore.RoomConnectionToInstanceIds.Clear();
@@ -28,7 +28,7 @@ internal struct RoomPerception(int botCount)
                 bot.RoomStore.RoomConnectionFromWithinPositions.Clear();
                 bot.RoomStore.RoomConnectionIsElevations.Clear();
 
-                foreach (var roomConnection in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetInstanceID()))
+                foreach (var roomConnection in NavigationStore.RoomConnectionsByRoom.GetValuesForKey(roomWithin.GetEntityId()))
                 {
                     bot.RoomStore.RoomConnectionToInstanceIds.Add(roomConnection.InstanceId);
                     bot.RoomStore.RoomConnectionToEnterPositions.Add(roomConnection.EnterPosition);

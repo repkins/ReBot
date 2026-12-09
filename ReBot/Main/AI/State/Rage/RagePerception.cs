@@ -30,7 +30,7 @@ internal struct RagePerception(int botCount)
 
             foreach (var target in targetsTracker.Targets)
             {
-                var targetInstanceId = target.roleManager.CurrentRole.GetInstanceID();
+                var targetInstanceId = target.roleManager.CurrentRole.GetEntityId();
                 var targetPosition = target.transform.position;
                 var targetSensedTime = Time.time;
 
