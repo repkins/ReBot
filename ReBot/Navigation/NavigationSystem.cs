@@ -221,6 +221,21 @@ namespace ReBot.Navigation
                     continue;
                 }
 
+                var noRoomAssociated = false;
+                for (int idx = 0; idx < elevatorDoors.Count; idx++)
+                {
+                    if (elevatorDoors[idx].Rooms.Length != 1)
+                    {
+                        Debug.LogWarning($"No room associated to elevator door ({elevatorDoors[idx]}) at level {idx} of group {group}");
+                        noRoomAssociated = true;
+                    }
+                }
+
+                if (noRoomAssociated)
+                {
+                    continue;
+                }
+
                 if (elevatorDoors[0].Rooms[0] == elevatorDoors[1].Rooms[0])
                 {
                     continue;
@@ -265,6 +280,26 @@ namespace ReBot.Navigation
                 if (elevatorDoors.Count != 2)
                 {
                     Debug.LogWarning($"Irregular elevator level count ({elevatorDoors.Count}) of group {group}");
+                    continue;
+                }
+
+                Span<ElevatorPanel> panelsAt = [
+                    elevatorDoors[0].GetComponentInChildren<ElevatorPanel>(),
+                    elevatorDoors[1].GetComponentInChildren<ElevatorPanel>()
+                ];
+
+                var noCallPanel = false;
+                for (int idx = 0; idx < panelsAt.Length; idx++)
+                {
+                    if (!panelsAt[idx])
+                    {
+                        Debug.LogWarning($"No call panel associated to elevator door ({elevatorDoors[idx]}) at level {idx} of group {group}");
+                        noCallPanel = true;
+                    }
+                }
+
+                if (noCallPanel)
+                {
                     continue;
                 }
 
@@ -329,18 +364,15 @@ namespace ReBot.Navigation
                 // Add elevation obstacles
                 //
 
-                var panelAt0 = elevatorDoors[0].GetComponentInChildren<ElevatorPanel>();
-                var panelAt1 = elevatorDoors[1].GetComponentInChildren<ElevatorPanel>();
-
                 var travelPanel = chamber.GetComponentInChildren<ElevatorPanel>();
 
                 var inside0Position = doorPositions[0] - doorForwards[0] * 2f + Vector3.up;
                 var inside1Position = doorPositions[1] - doorForwards[1] * 2f + Vector3.up;
 
-                NavigationStore.ElevationObstacles.Add(((linksPositionOutside[0], inside0Position, navMeshLinkInstanceIds[0].Out), (linksPositionOutside[1], inside1Position, navMeshLinkInstanceIds[1].In), panelAt1, travelPanel));
-                NavigationStore.ElevationObstacles.Add(((linksPositionOutside[1], inside1Position, navMeshLinkInstanceIds[1].Out), (linksPositionOutside[0], inside0Position, navMeshLinkInstanceIds[0].In), panelAt0, travelPanel));
+                NavigationStore.ElevationObstacles.Add(((linksPositionOutside[0], inside0Position, navMeshLinkInstanceIds[0].Out), (linksPositionOutside[1], inside1Position, navMeshLinkInstanceIds[1].In), panelsAt[1], travelPanel));
+                NavigationStore.ElevationObstacles.Add(((linksPositionOutside[1], inside1Position, navMeshLinkInstanceIds[1].Out), (linksPositionOutside[0], inside0Position, navMeshLinkInstanceIds[0].In), panelsAt[0], travelPanel));
 
-                Debug.Log($"{group} elevation obstacles added between call panels at {panelAt0.transform.position} and {panelAt1.transform.position} with travel panel at {travelPanel.transform.position}");
+                Debug.Log($"{group} elevation obstacles added between call panels at {panelsAt[0].transform.position} and {panelsAt[1].transform.position} with travel panel at {travelPanel.transform.position}");
             }
             Debug.Log($"Adding obstacles and connecting rooms finished.");
 
