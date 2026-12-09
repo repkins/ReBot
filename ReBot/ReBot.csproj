@@ -51,16 +51,19 @@
     <Reference Include="LabApi">
       <Private>false</Private>
     </Reference>
-    <Reference Include="Assembly-CSharp">
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Assembly-CSharp-firstpass">
+    <Reference Include="Northwood.SCPSL">
       <Private>false</Private>
     </Reference>
     <Reference Include="CommandSystem.Core">
       <Private>false</Private>
     </Reference>
     <Reference Include="Mirror">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="LiteNetLib4Mirror">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="DigitalDust">
       <Private>false</Private>
     </Reference>
     <Reference Include="Pooling">
@@ -72,10 +75,10 @@
     <Reference Include="UnityEngine.PhysicsModule">
       <Private>false</Private>
     </Reference>
-    <Reference Include="Unity.Collections">
+    <Reference Include="UnityEngine.AIModule">
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine.AIModule">
+    <Reference Include="Unity.Collections">
       <Private>false</Private>
     </Reference>
     <Reference Include="Unity.AI.Navigation">
