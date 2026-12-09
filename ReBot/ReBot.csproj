@@ -72,9 +72,6 @@
     <Reference Include="UnityEngine.PhysicsModule">
       <Private>false</Private>
     </Reference>
-    <Reference Include="UnityEngine.AssetBundleModule">
-      <Private>false</Private>
-    </Reference>
     <Reference Include="Unity.Collections">
       <Private>false</Private>
     </Reference>
