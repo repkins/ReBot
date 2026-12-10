@@ -73,6 +73,17 @@ internal class DecisionMakingSystem
                         findActionHandles[botIdx] = findActionJob.ScheduleByRef();
                     }
                     break;
+
+                case RoleTypeId.Scp953:
+                    {
+                        var findActionJob = new FindActionJob<Scp953Mind, Scp953Mind.Factory>
+                        {
+                            botRef = new(botIdx),
+                        };
+
+                        findActionHandles[botIdx] = findActionJob.ScheduleByRef();
+                    }
+                    break;
             }
         }
 
