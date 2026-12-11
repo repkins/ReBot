@@ -16,4 +16,7 @@ internal enum BeliefEnum : byte
 
     Calmed,
     Enraged,
+
+    Revealed,
+    Disguised,
 }

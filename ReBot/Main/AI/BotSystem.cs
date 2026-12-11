@@ -6,6 +6,7 @@ using ReBot.Main.AI.State;
 using ReBot.Main.AI.State.Blink;
 using ReBot.Main.AI.State.Capture;
 using ReBot.Main.AI.State.Cardiac;
+using ReBot.Main.AI.State.Disguise;
 using ReBot.Main.AI.State.Interaction;
 using ReBot.Main.AI.State.Melee;
 using ReBot.Main.AI.State.Movement;
@@ -92,6 +93,7 @@ internal static class BotSystem
                 BlinkSystem.Process(); // SCP 173 Role
                 RageActionSystem.Process(); // SCP 096 Role
                 MeleeAttackSystem.Process(); // SCP 096 & SCP 939 Role
+                DisguiseActionSystem.Process(); // SCP 953 & (potentially) SCP 3114 Role
 
                 MovementSystem.Process();
                 InteractionSystem.Process();

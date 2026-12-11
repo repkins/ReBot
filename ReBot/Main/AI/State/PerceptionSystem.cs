@@ -4,6 +4,7 @@ using ReBot.Main.AI.State.Spacial;
 using Unity.Jobs;
 using UnityEngine;
 using ReBot.Main.AI.State.Termination;
+using ReBot.Main.AI.State.Disguise;
 
 namespace ReBot.Main.AI.State;
 
@@ -33,6 +34,7 @@ internal class PerceptionSystem
         var obstaclePerception = new ObstaclePerception(BotStore.Bots.Count, maxSightDistance, obstacleSightLayerMask);
         var blinkPerception = new BlinkPerception(BotStore.Bots.Count);
         var ragePerception = new RagePerception(BotStore.Bots.Count);
+        var disguisePerception = new DisguisePerception(BotStore.Bots.Count);
 
         enemyPerception.ProcessSightDistance();
         enemyPerception.PrepareEnemiesWithinRadius();
@@ -49,6 +51,7 @@ internal class PerceptionSystem
         playerPerception.Process();
         roomPerception.Process();
         blinkPerception.Process();
+        disguisePerception.Process();
 
         obstaclePerception.ProcessSharedElevationState();
 

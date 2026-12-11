@@ -21,6 +21,8 @@ internal enum ActionEnum : byte
     Searches = 0x09,
     Enrages = 0x0A,
     Calms = 0x0B,
+    Disguises = 0x0C,
+    Reveals = 0x0D,
 
     Room = 0x10,
     Obstacle = 0x20,

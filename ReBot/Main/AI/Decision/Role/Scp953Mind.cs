@@ -1,9 +1,11 @@
 ﻿using Interactables.Interobjects.DoorUtils;
 using ReBot.Main.AI.Decision.Abilities;
 using ReBot.Main.AI.Decision.Abilities.CallElevator;
+using ReBot.Main.AI.Decision.Abilities.Disguise;
 using ReBot.Main.AI.Decision.Abilities.Interact;
 using ReBot.Main.AI.Decision.Abilities.MoveTo;
-using ReBot.Main.AI.Decision.Abilities.Terminate;
+using ReBot.Main.AI.Decision.Abilities.Rage;
+using ReBot.Main.AI.Decision.Abilities.Terminate.Scp953;
 using ReBot.Main.AI.Decision.Abilities.TravelOnElevator;
 using ReBot.Main.AI.Decision.Target;
 using ReBot.Main.AI.State.Spacial;
@@ -13,6 +15,9 @@ namespace ReBot.Main.AI.Decision.Role;
 
 internal struct Scp953Mind(BotRef botRef) : IMind
 {
+    Disguise disguise = new(botRef);
+    Reveal reveal = new(botRef);
+
     TerminateEnemies terminateEnemies = new(botRef);
     MeleeEnemy meleeEnemy = new(botRef);
     MoveTo<Enemy> moveToEnemy = new(botRef, new(botRef));
@@ -47,6 +52,14 @@ internal struct Scp953Mind(BotRef botRef) : IMind
                 break;
             case ActionEnum.MovesTo | ActionEnum.Enemy:
                 moveToEnemy.Enabling(action.Idx, beliefsToEnable);
+
+                break;
+            case ActionEnum.Disguises:
+                disguise.Enabling();
+
+                break;
+            case ActionEnum.Reveals:
+                reveal.Enabling();
 
                 break;
             case ActionEnum.Searches | ActionEnum.Room:
