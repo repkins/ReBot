@@ -1,5 +1,5 @@
 ﻿using DrawableLine;
-using System.Linq;
+using PlayerRoles.FirstPersonControl;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -21,10 +21,13 @@ internal static class PathfindingSystem
 
             if (bot.Hub.GetComponent<NavMeshAgent>() is not NavMeshAgent navMeshAgent)
             {
+                if (bot.Hub.roleManager.CurrentRole is not FpcStandardRoleBase fpcRole || !fpcRole.FpcModule.IsGrounded)
+                {
+                    Debug.LogWarning($"Agent is not of fpc role or not grounded");
+                    continue;
+                }
+
                 navMeshAgent = bot.Hub.gameObject.AddComponent<NavMeshAgent>();
-                navMeshAgent.baseOffset = playerPos.y - bot.Hub.transform.position.y;
-                navMeshAgent.updatePosition = false;
-                navMeshAgent.updateRotation = false;
 
                 if (!navMeshAgent.isOnNavMesh)
                 {
@@ -32,6 +35,12 @@ internal static class PathfindingSystem
                     Object.Destroy(navMeshAgent);
                     continue;
                 }
+
+                navMeshAgent.baseOffset = playerPos.y - bot.Hub.transform.position.y;
+                navMeshAgent.updatePosition = false;
+                navMeshAgent.updateRotation = false;
+
+                Debug.Log($"navMeshAgent.baseOffset = {navMeshAgent.baseOffset}");
             }
 
             var targetPos = goalPos;
