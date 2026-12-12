@@ -114,11 +114,14 @@ internal static class NavigationVisualizer
         foreach (var keyValue in NavigationStore.RoomConnectionsByRoom)
         {
             keyValue.GetKeyValue(out var _, out var valueTuple);
-            var (_, enterPos, exitPos, withinPos, _) = valueTuple;
+            var (_, enterPos, exitPos, withinPos, isElevation) = valueTuple;
 
             DrawableLines.GenerateLine(linesDurationSeconds, enterPos, exitPos);
 
-            var withinRadius = Vector3.Distance(withinPos, exitPos) + 1f;
+            var withinRadiusExtents = isElevation 
+                ? NavigationStore.ElevationRoomConnectionFromExitWithinExtents 
+                : NavigationStore.StandardRoomConnectionFromExitWithinExtents;
+            var withinRadius = Vector3.Distance(withinPos, exitPos) + withinRadiusExtents;
             DrawableLines.GenerateSphere(withinPos, withinRadius, linesDurationSeconds);
         }
     }

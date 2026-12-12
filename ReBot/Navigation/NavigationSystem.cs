@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Unity.AI.Navigation;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -213,6 +214,9 @@ namespace ReBot.Navigation
             }
 
             Debug.Log($"Adding elevation connections between rooms.");
+
+            var roomConnections = new NativeParallelMultiHashMap<(int FromRoomId, int ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
+            var roomConnectionsKeys = new NativeHashSet<(int FromRoomId, int ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
             foreach (ElevatorGroup group in elevatorGroups)
             {
                 var elevatorDoors = ElevatorDoor.GetDoorsForGroup(group);
@@ -239,13 +243,34 @@ namespace ReBot.Navigation
 
                     var roomEnterPosition = toDoorPosition + toDoor.transform.forward * 2f;
                     var roomExitPosition = fromDoorPosition + fromDoor.transform.forward;
-                    var withinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
+                    var exitWithinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
 
                     var fromRoom = fromDoor.Rooms[0];
                     var toRoom = toDoor.Rooms[0];
+
+                    roomConnections.Add((fromRoom.GetInstanceID(), toRoom.GetInstanceID()), (roomEnterPosition, roomExitPosition, exitWithinPosition));
+                    roomConnectionsKeys.Add((fromRoom.GetInstanceID(), toRoom.GetInstanceID()));
+                }
+            }
+
+            foreach (var connectionKey in roomConnectionsKeys)
+            {
+                var withinPositionSum = Vector3.zero;
+                var count = 0;
+
+                foreach (var (_, _, fromExitWithinPosition) in roomConnections.GetValuesForKey(connectionKey))
+                {
+                    withinPositionSum += fromExitWithinPosition;
+                    count++;
+                }
+
+                var meanWithinPosition = withinPositionSum / count;
+
+                foreach (var (toEnterPosition, fromExitPosition, _) in roomConnections.GetValuesForKey(connectionKey))
+                {
                     var isElevation = true;
 
-                    NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetInstanceID(), (toRoom.GetInstanceID(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+                    NavigationStore.RoomConnectionsByRoom.Add(connectionKey.FromRoomId, (connectionKey.ToRoomId, toEnterPosition, fromExitPosition, meanWithinPosition, isElevation));
                 }
             }
 
