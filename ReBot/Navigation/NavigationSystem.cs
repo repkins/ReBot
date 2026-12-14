@@ -215,8 +215,8 @@ namespace ReBot.Navigation
 
             Debug.Log($"Adding elevation connections between rooms.");
 
-            var roomConnections = new NativeParallelMultiHashMap<(int FromRoomId, int ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
-            var roomConnectionsKeys = new NativeHashSet<(int FromRoomId, int ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
+            var roomConnections = new NativeParallelMultiHashMap<(EntityId FromRoomId, EntityId ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
+            var roomConnectionsKeys = new NativeHashSet<(EntityId FromRoomId, EntityId ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
             foreach (ElevatorGroup group in elevatorGroups)
             {
                 var elevatorDoors = ElevatorDoor.GetDoorsForGroup(group);
@@ -263,8 +263,8 @@ namespace ReBot.Navigation
                     var fromRoom = fromDoor.Rooms[0];
                     var toRoom = toDoor.Rooms[0];
 
-                    roomConnections.Add((fromRoom.GetInstanceID(), toRoom.GetInstanceID()), (roomEnterPosition, roomExitPosition, exitWithinPosition));
-                    roomConnectionsKeys.Add((fromRoom.GetInstanceID(), toRoom.GetInstanceID()));
+                    roomConnections.Add((fromRoom.GetEntityId(), toRoom.GetEntityId()), (roomEnterPosition, roomExitPosition, exitWithinPosition));
+                    roomConnectionsKeys.Add((fromRoom.GetEntityId(), toRoom.GetEntityId()));
                 }
             }
 
