@@ -1,4 +1,5 @@
 ﻿using ReBot.Main.AI.State.Spacial;
+using ReBot.Navigation;
 using Unity.Collections;
 using UnityEngine;
 
@@ -6,6 +7,9 @@ namespace ReBot.Main.AI.Decision.Abilities;
 
 internal struct SearchRoom(BotRef botRef)
 {
+    const float StandardRoomConnectionFromExitWithinExtents = NavigationStore.StandardRoomConnectionFromExitWithinExtents;
+    const float ElevationRoomConnectionFromExitWithinExtents = NavigationStore.ElevationRoomConnectionFromExitWithinExtents;
+
     Vector3 playerPosition = botRef.Value.PlayerStore.Position;
 
     NativeHashMap<int, float> roomLastVisitTime = botRef.Value.RoomStore.RoomLastVisitTime;
@@ -56,7 +60,10 @@ internal struct SearchRoom(BotRef botRef)
 
         if (!obstaclesByTarget.TryGetValue(roomEnterPosition, out var obstacleRef))
         {
-            var withinRadius = Vector3.Distance(roomConnectionFromWithinPositions[roomConnectionIdx], roomConnectionFromExitPositions[roomConnectionIdx]) + 1f;
+            var withinRadiusExtents = roomConnectionIsElevations[roomConnectionIdx]
+                ? ElevationRoomConnectionFromExitWithinExtents
+                : StandardRoomConnectionFromExitWithinExtents;
+            var withinRadius = Vector3.Distance(roomConnectionFromWithinPositions[roomConnectionIdx], roomConnectionFromExitPositions[roomConnectionIdx]) + withinRadiusExtents;
             var exitIsWithin = Vector3.SqrMagnitude(roomConnectionFromWithinPositions[roomConnectionIdx] - playerPosition) < Mathf.Pow(withinRadius, 2f);
 
             if (exitIsWithin)

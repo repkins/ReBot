@@ -10,6 +10,9 @@ using RoomConnection = (int InstanceId, Vector3 EnterPosition, Vector3 ExitPosit
 
 internal static class NavigationStore
 {
+    public const float StandardRoomConnectionFromExitWithinExtents = 1f;
+    public const float ElevationRoomConnectionFromExitWithinExtents = 5f;
+
     public static readonly Dictionary<int, (Transform, EmergencyDoorRelease)> SolidObstaclesByInstancedIds = [];
     public static readonly NativeParallelMultiHashMap<int, RoomConnection> RoomConnectionsByRoom = new(16, Allocator.Persistent);
     public static readonly List<(DestinationTuple ToDestination, DestinationTuple FromDestination, ElevatorPanel ToCallPanel, ElevatorPanel TravelPanel)> ElevationObstacles = [];
