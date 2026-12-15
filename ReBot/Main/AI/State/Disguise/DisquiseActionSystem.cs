@@ -2,9 +2,6 @@
 
 internal class DisguiseActionSystem
 {
-    static readonly string ReleaseToggleFlashlightDummyActionName = $"{ActionName.ToggleFlashlight}->Release";
-    static readonly string HoldToggleFlashlightDummyActionName = $"{ActionName.ToggleFlashlight}->Hold";
-
     static readonly string ReleaseReloadDummyActionName = $"{ActionName.Reload}->Release";
     static readonly string HoldReloadDummyActionName = $"{ActionName.Reload}->Hold";
 
@@ -16,29 +13,27 @@ internal class DisguiseActionSystem
             var wantsDisguise = disguiseRef.Value;
             disguiseRef.Value = default;
 
-            if (!wantsDisguise)
-            {
-                BotStore.Bots[botIdx].ActionStore.WantSet.Add(ReleaseReloadDummyActionName);
-            }
-            else
-            {
-                BotStore.Bots[botIdx].ActionStore.WantSet.Add(HoldReloadDummyActionName);
-            }
-        }
-
-        for (var botIdx = 0; botIdx < BotStore.Bots.Count; botIdx++)
-        {
             var revealRef = BotStore.Bots[botIdx].DisguiseStore.RevealRef;
             var wantsReveal = revealRef.Value;
             revealRef.Value = default;
 
-            if (!wantsReveal)
+            var isHeld = BotStore.Bots[botIdx].DisguiseStore.IsHeld;
+
+            if (wantsDisguise || wantsReveal)
             {
-                BotStore.Bots[botIdx].ActionStore.WantSet.Add(ReleaseToggleFlashlightDummyActionName);
+                if (!isHeld)
+                {
+                    BotStore.Bots[botIdx].ActionStore.WantSet.Add(HoldReloadDummyActionName);
+                    BotStore.Bots[botIdx].DisguiseStore.IsHeld = true;
+                }
             }
             else
             {
-                BotStore.Bots[botIdx].ActionStore.WantSet.Add(HoldToggleFlashlightDummyActionName);
+                if (isHeld)
+                {
+                    BotStore.Bots[botIdx].ActionStore.WantSet.Add(ReleaseReloadDummyActionName);
+                    BotStore.Bots[botIdx].DisguiseStore.IsHeld = false;
+                }
             }
         }
     }

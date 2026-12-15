@@ -110,6 +110,14 @@ internal struct Scp953Mind(BotRef botRef) : IMind
     {
         switch (beliefRef.Enum)
         {
+            case BeliefEnum.Disguised:
+                disguise.Impacting(impactingActions);
+
+                break;
+            case BeliefEnum.Revealed:
+                reveal.Impacting(impactingActions);
+
+                break;
             case BeliefEnum.TerminatedEnemy:
                 meleeEnemy.Impacting(new(beliefRef.Idx), impactingActions);
 

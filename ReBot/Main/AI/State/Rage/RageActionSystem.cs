@@ -3,7 +3,7 @@
 internal class RageActionSystem
 {
     static readonly string ReleaseReloadDummyActionName = $"{ActionName.Reload}->Release";
-    static readonly string HoldReleaseDummyActionName = $"{ActionName.Reload}->Hold";
+    static readonly string HoldReloadDummyActionName = $"{ActionName.Reload}->Hold";
 
     public static void Process()
     {
@@ -17,13 +17,23 @@ internal class RageActionSystem
             var wantsCalm = calmRef.Value;
             calmRef.Value = default;
 
+            var isHeld = BotStore.Bots[botIdx].RageStore.IsHeld;
+
             if (!wantsEnrage && !wantsCalm)
             {
-                BotStore.Bots[botIdx].ActionStore.WantSet.Add(ReleaseReloadDummyActionName);
+                if (isHeld)
+                {
+                    BotStore.Bots[botIdx].ActionStore.WantSet.Add(ReleaseReloadDummyActionName);
+                    BotStore.Bots[botIdx].RageStore.IsHeld = false;
+                }
                 continue;
             }
 
-            BotStore.Bots[botIdx].ActionStore.WantSet.Add(HoldReleaseDummyActionName);
+            if (!isHeld)
+            {
+                BotStore.Bots[botIdx].ActionStore.WantSet.Add(HoldReloadDummyActionName);
+                BotStore.Bots[botIdx].RageStore.IsHeld = true;
+            }
         }
     }
 }

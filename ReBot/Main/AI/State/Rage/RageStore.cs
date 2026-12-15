@@ -8,6 +8,7 @@ internal struct RageStore() : IDisposable
 {
     public bool IsEnraged;
     public bool HasTargets;
+    public bool IsHeld;
 
     public NativeList<EnemyRef> Targets = new(Allocator.Persistent);
 

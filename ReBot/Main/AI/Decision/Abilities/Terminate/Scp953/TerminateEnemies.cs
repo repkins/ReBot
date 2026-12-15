@@ -6,28 +6,32 @@ namespace ReBot.Main.AI.Decision.Abilities.Terminate.Scp953;
 internal struct TerminateEnemies(BotRef botRef)
 {
     bool isDisguised = botRef.Value.DisguiseStore.IsDisguised;
+    bool canChangeDisguise = botRef.Value.DisguiseStore.CanChangeDisguise;
 
     NativeList<Vector3> enemyPositions = botRef.Value.TerminationStore.EnemyPositions;
 
     public void Enabling(NativeList<BeliefRef> beliefsToEnable)
     {
-        if (!isDisguised)
+        if (canChangeDisguise)
         {
-            if (enemyPositions.Length > 0)
+            if (!isDisguised)
             {
-                for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
+                if (enemyPositions.Length > 0)
                 {
-                    beliefsToEnable.Add(new(BeliefEnum.TerminatedEnemy, enemyIdx));
+                    for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
+                    {
+                        beliefsToEnable.Add(new(BeliefEnum.TerminatedEnemy, enemyIdx));
+                    }
+                }
+                else
+                {
+                    beliefsToEnable.Add(new(BeliefEnum.Disguised, default));
                 }
             }
             else
             {
-                beliefsToEnable.Add(new(BeliefEnum.Disguised, default));
+                beliefsToEnable.Add(new(BeliefEnum.Revealed, default));
             }
-        }
-        else if (isDisguised)
-        {
-            beliefsToEnable.Add(new(BeliefEnum.Revealed, default));
         }
         else
         {
