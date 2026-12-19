@@ -12,20 +12,13 @@ internal struct TerminateEnemies(BotRef botRef)
 
     public void Enabling(NativeList<BeliefRef> beliefsToEnable)
     {
-        if (canChangeDisguise)
+        if (enemyPositions.Length > 0)
         {
-            if (!isDisguised)
+            if (!isDisguised || !canChangeDisguise)
             {
-                if (enemyPositions.Length > 0)
+                for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
                 {
-                    for (var enemyIdx = 0; enemyIdx < enemyPositions.Length; enemyIdx++)
-                    {
-                        beliefsToEnable.Add(new(BeliefEnum.TerminatedEnemy, enemyIdx));
-                    }
-                }
-                else
-                {
-                    beliefsToEnable.Add(new(BeliefEnum.Disguised, default));
+                    beliefsToEnable.Add(new(BeliefEnum.TerminatedEnemy, enemyIdx));
                 }
             }
             else
@@ -35,7 +28,14 @@ internal struct TerminateEnemies(BotRef botRef)
         }
         else
         {
-            beliefsToEnable.Add(new(BeliefEnum.SightedEnemies, default));
+            if (isDisguised || !canChangeDisguise)
+            {
+                beliefsToEnable.Add(new(BeliefEnum.SightedEnemies, default));
+            }
+            else
+            {
+                beliefsToEnable.Add(new(BeliefEnum.Disguised, default));
+            }
         }
     }
 }
