@@ -42,6 +42,23 @@ internal static class PathfindingSystem
 
                 Debug.Log($"navMeshAgent.baseOffset = {navMeshAgent.baseOffset}");
             }
+            else
+            {
+                var isGrounded = bot.Hub.roleManager.CurrentRole is FpcStandardRoleBase fpcRole && fpcRole.FpcModule.IsGrounded;
+                if (isGrounded)
+                {
+                    if (NavMesh.SamplePosition(playerPos, out var hit, 2f, NavMesh.AllAreas))
+                    {
+                        var sampledPosition = hit.position;
+                        var newBaseOffset = playerPos.y - sampledPosition.y;
+                        if (newBaseOffset != navMeshAgent.baseOffset)
+                        {
+                            navMeshAgent.baseOffset = newBaseOffset;
+                        }
+                    }
+                }
+            }
+
 
             var targetPos = goalPos;
             var previousGoalPos = PathfindingStore.GoalPositions[botIdx];
@@ -63,6 +80,7 @@ internal static class PathfindingSystem
                 Debug.Log($"Agent {navMeshAgent} has no path found. Requesting new path.");
             }
 
+            //if (needsNewPath && !navMeshAgent.pathPending)
             if (needsNewPath)
             {
                 if (!navMeshAgent.isOnNavMesh)
