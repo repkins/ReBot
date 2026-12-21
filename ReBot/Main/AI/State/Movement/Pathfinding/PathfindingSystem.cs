@@ -99,7 +99,6 @@ internal static class PathfindingSystem
 
                 navMeshAgent.Warp(playerPos);
 
-                navMeshAgent.ResetPath();
                 if (navMeshAgent.SetDestination(targetPos))
                 {
                     navMeshAgent.isStopped = true;
@@ -111,15 +110,10 @@ internal static class PathfindingSystem
                 }
             }
 
-            if (navMeshAgent.pathPending)
-            {
-                continue;
-            }
-
             if (navMeshAgent.hasPath)
             {
                 var playerPositionWithOffset = playerPos + Vector3.down * navMeshAgent.baseOffset;
-                if (navMeshAgent.isOnOffMeshLink && Vector3.Distance(playerPositionWithOffset, navMeshAgent.steeringTarget) < .1f)
+                if (navMeshAgent.isOnOffMeshLink && Vector3.Distance(playerPositionWithOffset, navMeshAgent.steeringTarget) < .2f)
                 {
                     Debug.Log($"Completing off mesh link for agent {navMeshAgent}");
 
