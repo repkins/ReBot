@@ -246,25 +246,45 @@ namespace ReBot.Navigation
                 }
 
                 // Add to connections
-                Span<(ElevatorDoor From, ElevatorDoor To)> doorPairs = [
-                    (elevatorDoors[0], elevatorDoors[1]),
-                    (elevatorDoors[1], elevatorDoors[0])
+                Span<Vector3> doorPositions = stackalloc Vector3[2];
+                Span<Vector3> doorForwards = stackalloc Vector3[2];
+                Span<EntityId> doorRoomIds = stackalloc EntityId[2];
+
+                for (var idx = 0; idx < 2; idx++)
+                {
+                    if (group == ElevatorGroup.GateB && idx == 0)
+                    {
+                        doorForwards[idx] = elevatorDoors[idx].transform.forward * -1f;
+                        doorPositions[idx] = elevatorDoors[idx].transform.position + doorForwards[idx] * 8f;
+                    }
+                    else
+                    {
+                        doorForwards[idx] = elevatorDoors[idx].transform.forward;
+                        doorPositions[idx] = elevatorDoors[idx].transform.position;
+                    }
+
+                    doorRoomIds[idx] = elevatorDoors[idx].Rooms[0].GetEntityId();
+                }
+
+                Span<(int FromIdx, int ToIdx)> doorPairsIdx = [
+                    (0, 1),
+                    (1, 0)
                 ];
 
-                foreach (var (fromDoor, toDoor) in doorPairs)
+                foreach (var (fromDoorIdx, toDoorIdx) in doorPairsIdx)
                 {
-                    var toDoorPosition = toDoor.transform.position + Vector3.up;    // assuming pivot point is located at the bottom of all doors
-                    var fromDoorPosition = fromDoor.transform.position + Vector3.up;    // assuming pivot point is located at the bottom of all doors
+                    var toDoorPosition = doorPositions[toDoorIdx] + Vector3.up;    // assuming pivot point is located at the bottom of all doors
+                    var fromDoorPosition = doorPositions[fromDoorIdx] + Vector3.up;    // assuming pivot point is located at the bottom of all doors
 
-                    var roomEnterPosition = toDoorPosition + toDoor.transform.forward * 2f;
-                    var roomExitPosition = fromDoorPosition + fromDoor.transform.forward;
-                    var exitWithinPosition = fromDoorPosition - fromDoor.transform.forward * 1f;
+                    var roomEnterPosition = toDoorPosition + doorForwards[toDoorIdx] * 2f;
+                    var roomExitPosition = fromDoorPosition + doorForwards[fromDoorIdx];
+                    var exitWithinPosition = fromDoorPosition - doorForwards[fromDoorIdx] * 1f;
 
-                    var fromRoom = fromDoor.Rooms[0];
-                    var toRoom = toDoor.Rooms[0];
+                    var fromRoomIdx = doorRoomIds[fromDoorIdx];
+                    var toRoomIdx = doorRoomIds[toDoorIdx];
 
-                    roomConnections.Add((fromRoom.GetEntityId(), toRoom.GetEntityId()), (roomEnterPosition, roomExitPosition, exitWithinPosition));
-                    roomConnectionsKeys.Add((fromRoom.GetEntityId(), toRoom.GetEntityId()));
+                    roomConnections.Add((fromRoomIdx, toRoomIdx), (roomEnterPosition, roomExitPosition, exitWithinPosition));
+                    roomConnectionsKeys.Add((fromRoomIdx, toRoomIdx));
                 }
             }
 
@@ -334,9 +354,22 @@ namespace ReBot.Navigation
                     continue;
                 }
 
-                Span<Transform> doorTransforms = [elevatorDoors[0].transform, elevatorDoors[1].transform];
-                Span<Vector3> doorPositions = [doorTransforms[0].position, doorTransforms[1].position];
-                Span<Vector3> doorForwards = [doorTransforms[0].forward, doorTransforms[1].forward];
+                Span<Vector3> doorPositions = stackalloc Vector3[2];
+                Span<Vector3> doorForwards = stackalloc Vector3[2];
+
+                for (var idx = 0; idx < 2; idx++)
+                {
+                    if (group == ElevatorGroup.GateB && idx == 0)
+                    {
+                        doorForwards[idx] = elevatorDoors[idx].transform.forward * -1f;
+                        doorPositions[idx] = elevatorDoors[idx].transform.position + doorForwards[idx] * 8f;
+                    }
+                    else
+                    {
+                        doorForwards[idx] = elevatorDoors[idx].transform.forward;
+                        doorPositions[idx] = elevatorDoors[idx].transform.position;
+                    }
+                }
 
                 var chamberDestDoorPosition = chamber.DestinationDoor.transform.position;
                 var chamberDestDoorForward = chamber.DestinationDoor.transform.forward;
@@ -360,7 +393,7 @@ namespace ReBot.Navigation
                     var elevationMeshLink = mapgenRoot.AddComponent<NavMeshLink>();
                     elevationMeshLink.startPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
                     elevationMeshLink.endTransform = chamber.transform;
-                    elevationMeshLink.endPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
+                    //elevationMeshLink.endPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
                     elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
@@ -373,7 +406,7 @@ namespace ReBot.Navigation
                     // Exiting
                     elevationMeshLink = mapgenRoot.AddComponent<NavMeshLink>();
                     elevationMeshLink.startTransform = chamber.transform;
-                    elevationMeshLink.startPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
+                    //elevationMeshLink.startPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
                     elevationMeshLink.endPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
                     elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;

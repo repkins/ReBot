@@ -81,11 +81,9 @@ internal static class NavigationVisualizer
         var navMeshLinks = mapgenRoot.GetComponents<NavMeshLink>();
         foreach (var navMeshLink in navMeshLinks)
         {
-            var startTransform = navMeshLink.startTransform ? navMeshLink.startTransform : navMeshLink.transform;
-            var endTransform = navMeshLink.endTransform ? navMeshLink.endTransform : navMeshLink.transform;
             Vector3[] vertexPositions = [
-                startTransform.TransformPoint(navMeshLink.startPoint),
-                endTransform.TransformPoint(navMeshLink.endPoint)
+                navMeshLink.startTransform ? navMeshLink.startTransform.position : navMeshLink.transform.TransformPoint(navMeshLink.startPoint),
+                navMeshLink.endTransform ? navMeshLink.endTransform.position : navMeshLink.transform.TransformPoint(navMeshLink.endPoint)
             ];
 
             var lineColor = Color.yellow;
