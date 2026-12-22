@@ -371,9 +371,12 @@ namespace ReBot.Navigation
                     }
                 }
 
-                var chamberDestDoorPosition = chamber.DestinationDoor.transform.position;
-                var chamberDestDoorForward = chamber.DestinationDoor.transform.forward;
-                
+                var chamberLinkPosition = chamber.transform.position;
+                if (group == ElevatorGroup.GateB)
+                {
+                    chamberLinkPosition += Vector3.up;
+                }
+
                 // 
                 // Connect
                 //
@@ -382,9 +385,13 @@ namespace ReBot.Navigation
                 Span<Vector3> linksPositionOutside = stackalloc Vector3[2];
                 for (var idx = 0; idx < 2; idx++)
                 {
-                    linksPositionInside[idx] = chamberDestDoorPosition - chamberDestDoorForward;
+                    linksPositionInside[idx] = chamberLinkPosition;
                     linksPositionOutside[idx] = doorPositions[idx] + doorForwards[idx];
                 }
+
+                var chamberNavMeshLinkObject = new GameObject($"{group} Elevation NavMeshLink");
+                chamberNavMeshLinkObject.transform.parent = chamber.transform;
+                chamberNavMeshLinkObject.transform.position = chamberLinkPosition;
 
                 Span<(EntityId In, EntityId Out)> navMeshLinkInstanceIds = stackalloc (EntityId, EntityId)[2];
                 for (var idx = 0; idx < 2; idx++)
@@ -392,8 +399,7 @@ namespace ReBot.Navigation
                     // Entering
                     var elevationMeshLink = mapgenRoot.AddComponent<NavMeshLink>();
                     elevationMeshLink.startPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
-                    elevationMeshLink.endTransform = chamber.transform;
-                    //elevationMeshLink.endPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
+                    elevationMeshLink.endTransform = chamberNavMeshLinkObject.transform;
                     elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;
                     elevationMeshLink.autoUpdate = true;
@@ -405,8 +411,7 @@ namespace ReBot.Navigation
 
                     // Exiting
                     elevationMeshLink = mapgenRoot.AddComponent<NavMeshLink>();
-                    elevationMeshLink.startTransform = chamber.transform;
-                    //elevationMeshLink.startPoint = chamber.transform.InverseTransformPoint(linksPositionInside[idx]);
+                    elevationMeshLink.startTransform = chamberNavMeshLinkObject.transform;
                     elevationMeshLink.endPoint = mapgenRoot.transform.InverseTransformPoint(linksPositionOutside[idx]);
                     elevationMeshLink.costModifier = 0f;
                     elevationMeshLink.bidirectional = false;
