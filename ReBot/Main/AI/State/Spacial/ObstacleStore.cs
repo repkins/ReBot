@@ -35,6 +35,9 @@ internal struct ObstacleStore() : IDisposable
     public static readonly List<ElevatorPanel> ElevationCallInteractPanels = [];
     public static NativeList<bool> ElevationCallInteractAbles = new(Allocator.Persistent);
 
+    public static readonly NativeList<ObstacleRef> TeslaGateObstacles = new(Allocator.Persistent);
+    public static readonly List<TeslaGate> TeslaGates = [];
+
     public NativeHashMap<Vector3, ObstacleRef> ObstaclesByTarget = new(1, Allocator.Persistent);
 
     public void Dispose()

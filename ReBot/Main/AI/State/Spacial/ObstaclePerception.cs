@@ -140,6 +140,20 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             ObstacleStore.ElevationCallInteractAbles.Add(default);
         }
 
+        foreach (var (instanceId, teslaGateTransform) in NavigationStore.TeslaGateObstaclesByInstanceId)
+        {
+            var obstacleRef = new ObstacleRef(ObstacleStore.ObstaclePositions.Length);
+            var obstaclePosition = teslaGateTransform.position + Vector3.up;
+            var teslaGate = teslaGateTransform.GetComponent<TeslaGate>();
+
+            ObstacleStore.ObstaclePositions.Add(obstaclePosition);
+            ObstacleStore.DoorObstaclePermissions.Add(default);
+            ObstacleStore.ObstaclesByInstanceId.Add(instanceId, obstacleRef);
+            ObstacleStore.InstanceIdsByObstacle.Add(obstacleRef, instanceId);
+            ObstacleStore.TeslaGateObstacles.Add(obstacleRef);
+            ObstacleStore.TeslaGates.Add(teslaGate);
+        }
+
         Debug.Log("Updating bot static state finished");
     }
 
@@ -168,6 +182,9 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
         ObstacleStore.ElevationCallInteractPanels.Clear();
         ObstacleStore.ElevationCallInteractAbles.Clear();
 
+        ObstacleStore.TeslaGateObstacles.Clear();
+        ObstacleStore.TeslaGates.Clear();
+
         Debug.Log("Resetting bot static state finished");
     }
 
@@ -195,6 +212,11 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
             ObstacleStore.ElevationCallInteractAbles[elevationCallIdx] = chamber.IsReadyForUserInput;
         }
+    }
+
+    public void ProcessSharedTeslaGateState()
+    {
+
     }
 
     public JobHandle PrepareSensableObstacles()

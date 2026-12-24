@@ -1,6 +1,7 @@
 ﻿using DrawableLine;
 using LabApi.Features.Wrappers;
 using MEC;
+using ReBot.Main.AI.State.Spacial;
 using System;
 using System.Collections.Generic;
 using Unity.AI.Navigation;
@@ -18,26 +19,33 @@ internal static class NavigationVisualizer
 
     private static readonly float linesDurationSeconds = 1.5f;
 
-    private static CoroutineHandle handle;
-    private static CoroutineHandle handle2;
-    private static CoroutineHandle handle3;
-    private static CoroutineHandle handle4;
+    private static CoroutineHandle[] coroutineHandles;
+
+    private static readonly HashSet<TeslaGate> burstingTeslaGates = [];
 
     public static void Enable(Player player)
     {
         Player = player;
 
-        handle = Timing.RunCoroutine(RunOncePerSecond(UpdateTriangulation));
-        handle2 = Timing.RunCoroutine(RunOncePerSecond(UpdatePath));
-        handle3 = Timing.RunCoroutine(RunOncePerSecond(UpdateConnectors));
-        handle4 = Timing.RunCoroutine(RunOncePerSecond(UpdateDoorPassages));
+        coroutineHandles = [
+            Timing.RunCoroutine(RunOncePerSecond(UpdateTriangulation)),
+            Timing.RunCoroutine(RunOncePerSecond(UpdatePath)),
+            Timing.RunCoroutine(RunOncePerSecond(UpdateConnectors)),
+            Timing.RunCoroutine(RunOncePerSecond(UpdateDoorPassages)),
+            Timing.RunCoroutine(RunEachFrame(UpdateTeslaGateObstaclePassages)),
+        ];
+
+        TeslaGate.OnBursted += TeslaGateOnBursted;
     }
 
     public static void Disable()
     {
         Player = null;
 
-        Timing.KillCoroutines(handle, handle2, handle3, handle4);
+        Timing.KillCoroutines(coroutineHandles);
+        coroutineHandles = null;
+
+        TeslaGate.OnBursted -= TeslaGateOnBursted;
     }
 
     private static void UpdateTriangulation()
@@ -136,6 +144,46 @@ internal static class NavigationVisualizer
 
             DrawableLines.GenerateBounds(new(center, size), linesDurationSeconds, Color.cyan);
         }
+    }
+
+    private static void UpdateTeslaGateObstaclePassages()
+    {
+        foreach (var teslaGate in ObstacleStore.TeslaGates)
+        {
+            var height = 4f;
+            var width = 4f;
+            var depth = 3f;
+            var center = teslaGate.transform.position + Vector3.up * (height / 2f);
+
+            if (Vector3.Distance(center, Player.Position) > 10f)
+            {
+                continue;
+            }
+
+            var size = teslaGate.transform.forward * height 
+                + teslaGate.transform.right * width 
+                + teslaGate.transform.up * depth;
+
+            var color = IsTeslaGateBursting(teslaGate) ? Color.red : Color.cyan;
+
+            DrawableLines.GenerateBounds(new(center, size), color);
+        }
+    }
+
+    private static void TeslaGateOnBursted(TeslaGate teslaGate)
+    {
+        burstingTeslaGates.Add(teslaGate);
+
+        var burstDuration = 0.5f;
+        Timing.CallDelayed(burstDuration, () =>
+        {
+            burstingTeslaGates.Remove(teslaGate);
+        });
+    }
+
+    private static bool IsTeslaGateBursting(TeslaGate teslaGate)
+    {
+        return burstingTeslaGates.Contains(teslaGate);
     }
 
     private static IEnumerator<float> RunEachFrame(Action action)
