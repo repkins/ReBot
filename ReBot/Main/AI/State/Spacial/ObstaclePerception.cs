@@ -1,5 +1,6 @@
 ﻿using Interactables.Interobjects;
 using Interactables.Interobjects.DoorUtils;
+using MEC;
 using ReBot.Collections;
 using ReBot.Main.AI.State.Movement.Pathfinding;
 using ReBot.Navigation;
@@ -80,10 +81,12 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
         NavigationSystem.Instance.OnMeshesReset += ResetStaticState;
 
         DoorEvents.OnDoorAction += ProcessDoorAction;
+        TeslaGate.OnBursted += ProcessTeslaGateBurst;
     }
 
     public static void Teardown()
     {
+        TeslaGate.OnBursted -= ProcessTeslaGateBurst;
         DoorEvents.OnDoorAction -= ProcessDoorAction;
 
         NavigationSystem.Instance.OnMeshesReset -= ResetStaticState;
@@ -146,12 +149,23 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             var obstaclePosition = teslaGateTransform.position + Vector3.up;
             var teslaGate = teslaGateTransform.GetComponent<TeslaGate>();
 
+            var height = 4f;
+            var width = 4f;
+            var depth = 3f;
+            var center = teslaGate.transform.position + Vector3.up * (height / 2f);
+
+            var size = teslaGate.transform.forward * height
+                + teslaGate.transform.right * width
+                + teslaGate.transform.up * depth;
+
             ObstacleStore.ObstaclePositions.Add(obstaclePosition);
             ObstacleStore.DoorObstaclePermissions.Add(default);
             ObstacleStore.ObstaclesByInstanceId.Add(instanceId, obstacleRef);
             ObstacleStore.InstanceIdsByObstacle.Add(obstacleRef, instanceId);
             ObstacleStore.TeslaGateObstacles.Add(obstacleRef);
             ObstacleStore.TeslaGates.Add(teslaGate);
+            ObstacleStore.TeslaGatePassageBounds.Add(new(center, size));
+            ObstacleStore.TeslaGateIsBursting.Add(false);
         }
 
         Debug.Log("Updating bot static state finished");
@@ -184,6 +198,8 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
         ObstacleStore.TeslaGateObstacles.Clear();
         ObstacleStore.TeslaGates.Clear();
+        ObstacleStore.TeslaGatePassageBounds.Clear();
+        ObstacleStore.TeslaGateIsBursting.Clear();
 
         Debug.Log("Resetting bot static state finished");
     }
@@ -212,11 +228,6 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
             ObstacleStore.ElevationCallInteractAbles[elevationCallIdx] = chamber.IsReadyForUserInput;
         }
-    }
-
-    public void ProcessSharedTeslaGateState()
-    {
-
     }
 
     public JobHandle PrepareSensableObstacles()
@@ -573,5 +584,18 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 }
             }
         }
+    }
+
+    private static void ProcessTeslaGateBurst(TeslaGate burstingTeslaGate)
+    {
+        var teslaGateIdx = ObstacleStore.TeslaGates.IndexOf(burstingTeslaGate);
+
+        ObstacleStore.TeslaGateIsBursting[teslaGateIdx] = true;
+
+        const float burstDuration = 0.5f;
+        Timing.CallDelayed(burstDuration, () =>
+        {
+            ObstacleStore.TeslaGateIsBursting[teslaGateIdx] = false;
+        });
     }
 }

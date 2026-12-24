@@ -21,8 +21,6 @@ internal static class NavigationVisualizer
 
     private static CoroutineHandle[] coroutineHandles;
 
-    private static readonly HashSet<TeslaGate> burstingTeslaGates = [];
-
     public static void Enable(Player player)
     {
         Player = player;
@@ -34,8 +32,6 @@ internal static class NavigationVisualizer
             Timing.RunCoroutine(RunOncePerSecond(UpdateDoorPassages)),
             Timing.RunCoroutine(RunEachFrame(UpdateTeslaGateObstaclePassages)),
         ];
-
-        TeslaGate.OnBursted += TeslaGateOnBursted;
     }
 
     public static void Disable()
@@ -44,8 +40,6 @@ internal static class NavigationVisualizer
 
         Timing.KillCoroutines(coroutineHandles);
         coroutineHandles = null;
-
-        TeslaGate.OnBursted -= TeslaGateOnBursted;
     }
 
     private static void UpdateTriangulation()
@@ -148,42 +142,19 @@ internal static class NavigationVisualizer
 
     private static void UpdateTeslaGateObstaclePassages()
     {
-        foreach (var teslaGate in ObstacleStore.TeslaGates)
+        for (int teslaGateIdx = 0; teslaGateIdx < ObstacleStore.TeslaGates.Count; teslaGateIdx++)
         {
-            var height = 4f;
-            var width = 4f;
-            var depth = 3f;
-            var center = teslaGate.transform.position + Vector3.up * (height / 2f);
+            var bounds = ObstacleStore.TeslaGatePassageBounds[teslaGateIdx];
 
-            if (Vector3.Distance(center, Player.Position) > 10f)
+            if (Vector3.Distance(bounds.center, Player.Position) > 10f)
             {
                 continue;
             }
 
-            var size = teslaGate.transform.forward * height 
-                + teslaGate.transform.right * width 
-                + teslaGate.transform.up * depth;
+            var color = ObstacleStore.TeslaGateIsBursting[teslaGateIdx] ? Color.red : Color.cyan;
 
-            var color = IsTeslaGateBursting(teslaGate) ? Color.red : Color.cyan;
-
-            DrawableLines.GenerateBounds(new(center, size), color);
+            DrawableLines.GenerateBounds(bounds, color);
         }
-    }
-
-    private static void TeslaGateOnBursted(TeslaGate teslaGate)
-    {
-        burstingTeslaGates.Add(teslaGate);
-
-        var burstDuration = 0.5f;
-        Timing.CallDelayed(burstDuration, () =>
-        {
-            burstingTeslaGates.Remove(teslaGate);
-        });
-    }
-
-    private static bool IsTeslaGateBursting(TeslaGate teslaGate)
-    {
-        return burstingTeslaGates.Contains(teslaGate);
     }
 
     private static IEnumerator<float> RunEachFrame(Action action)
