@@ -162,9 +162,9 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             var depth = 3f;
             var center = teslaGate.transform.position + Vector3.up * (height / 2f);
 
-            var size = teslaGate.transform.forward * height
-                + teslaGate.transform.right * width
-                + teslaGate.transform.up * depth;
+            var size = teslaGate.transform.forward.Abs() * height
+                + teslaGate.transform.right.Abs() * width
+                + teslaGate.transform.up.Abs() * depth;
 
             ObstacleStore.ObstaclePositions.Add(obstaclePosition);
             ObstacleStore.DoorObstaclePermissions.Add(default);
@@ -327,7 +327,8 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                     {
                         var bounds = ObstacleStore.TeslaGatePassageBounds[teslaGateIdx];
 
-                        if (bounds.IntersectRay(new(cornerPositionWithOffset, nextCornerPositionWithOffset - cornerPositionWithOffset), out var dist)
+                        if (!bounds.Contains(cornerPositionWithOffset) 
+                            && bounds.IntersectRay(new(cornerPositionWithOffset, nextCornerPositionWithOffset - cornerPositionWithOffset), out var dist)
                             && Mathf.Pow(dist, 2) < Vector3.SqrMagnitude(nextCornerPositionWithOffset - cornerPositionWithOffset)
                             && ObstacleStore.ObstaclesByInstanceId.TryGetValue(ObstacleStore.TeslaGates[teslaGateIdx].GetEntityId(), out var obstacleRef))
                         {
@@ -517,13 +518,15 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
             var sightObstacleTargetObstacles = obstacleBots[botIdx].sightObstacleTargetObstacles;
             var elevationCallObstacleSightObstacles = obstacleBots[botIdx].elevationCallObstacleSightObstacles;
+            var teslaGateObstacleSightObstacles = obstacleBots[botIdx].teslaGateObstacleSightObstacles;
 
             var targetObstacleRefs = obstacleBots[botIdx].targetObstacleRefs;
             var targetObstacleStatuses = obstacleBots[botIdx].targetObstacleStatuses;
 
             for (var sightObstacleIdx = 0; sightObstacleIdx < sightObstacleTargetObstacles.Length; sightObstacleIdx++)
             {
-                if (!elevationCallObstacleSightObstacles.Contains(sightObstacleIdx))
+                if (!elevationCallObstacleSightObstacles.Contains(sightObstacleIdx)
+                    && !teslaGateObstacleSightObstacles.Contains(sightObstacleIdx))
                 {
                     // solid obstacle
                     var targetObstacleIdx = sightObstacleTargetObstacles[sightObstacleIdx];
