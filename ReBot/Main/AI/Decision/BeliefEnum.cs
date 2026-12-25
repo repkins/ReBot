@@ -13,6 +13,7 @@ internal enum BeliefEnum : byte
     WithinEmergencyRelease,
     WithinElevator,
     WithinElevatorCall,
+    WithinTeslaGate,
 
     Calmed,
     Enraged,

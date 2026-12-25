@@ -53,7 +53,7 @@ internal class PerceptionSystem
         blinkPerception.Process();
         disguisePerception.Process();
 
-        obstaclePerception.ProcessSharedElevationState();
+        obstaclePerception.ProcessSharedState();
 
         enemyPerception.ProcessEnemiesLostSight();
         enemyPerception.ProcessEnemiesSensedTime();

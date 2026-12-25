@@ -5,11 +5,14 @@ using ReBot.Main.AI.Decision.Abilities.Interact;
 using ReBot.Main.AI.Decision.Abilities.MoveTo;
 using ReBot.Main.AI.Decision.Abilities.Terminate;
 using ReBot.Main.AI.Decision.Abilities.TravelOnElevator;
+using ReBot.Main.AI.Decision.Abilities.WaitAt;
 using ReBot.Main.AI.Decision.Target;
 using ReBot.Main.AI.State.Spacial;
 using Unity.Collections;
 
 namespace ReBot.Main.AI.Decision.Role;
+
+using TeslaGate = Target.TeslaGate;
 
 internal struct Scp049Mind(BotRef botRef) : IMind
 {
@@ -22,6 +25,9 @@ internal struct Scp049Mind(BotRef botRef) : IMind
 
     InteractObstacle interactObstacle = new(botRef, DoorPermissionFlags.ScpOverride);
     MoveTo<Obstacle> moveToObstacle = new(botRef, new());
+
+    WaitAtTeslaGate waitAtTeslaGate = new(botRef);
+    MoveTo<TeslaGate> moveToTeslaGate = new(botRef, new());
 
     InteractEmergencyRelease interactEmergencyRelease = new(botRef);
     MoveTo<EmergencyRelease> moveToEmergencyRelease = new(botRef, new());
@@ -73,6 +79,14 @@ internal struct Scp049Mind(BotRef botRef) : IMind
                 moveToEmergencyRelease.Enabling(action.Idx, beliefsToEnable);
 
                 break;
+            case ActionEnum.WaitsAt | ActionEnum.TeslaGate:
+                waitAtTeslaGate.Enabling(action.Idx, beliefsToEnable);
+
+                break;
+            case ActionEnum.MovesTo | ActionEnum.TeslaGate:
+                moveToTeslaGate.Enabling(action.Idx, beliefsToEnable);
+
+                break;;
             case ActionEnum.TravelsOn | ActionEnum.Elevator:
                 travelOnElevator.Enabling(action.Idx, beliefsToEnable);
                 
@@ -121,6 +135,10 @@ internal struct Scp049Mind(BotRef botRef) : IMind
                 {
                     callElevator.Impacting(elevationCallIdx, impactingActions);
                 }
+                else if (waitAtTeslaGate.TryGetTeslaGateIdx(new ObstacleRef(beliefRef.Idx), out var teslaGateIdx))
+                {
+                    waitAtTeslaGate.Impacting(teslaGateIdx, impactingActions);
+                }
                 else
                 {
                     interactObstacle.Impacting(new(beliefRef.Idx), impactingActions);
@@ -134,6 +152,10 @@ internal struct Scp049Mind(BotRef botRef) : IMind
                 break;
             case BeliefEnum.WithinEmergencyRelease:
                 moveToEmergencyRelease.Impacting(beliefRef.Idx, impactingActions);
+
+                break;
+            case BeliefEnum.WithinTeslaGate:
+                moveToTeslaGate.Impacting(beliefRef.Idx, impactingActions);
 
                 break;
             case BeliefEnum.WithinElevator: 

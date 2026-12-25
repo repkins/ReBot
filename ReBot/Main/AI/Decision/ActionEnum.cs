@@ -23,6 +23,7 @@ internal enum ActionEnum : byte
     Calms = 0x0B,
     Disguises = 0x0C,
     Reveals = 0x0D,
+    WaitsAt = 0x0E,
 
     Room = 0x10,
     Obstacle = 0x20,
@@ -30,4 +31,5 @@ internal enum ActionEnum : byte
     Elevator = 0x40,
     ElevatorCall = 0x50,
     Enemy = 0x60,
+    TeslaGate = 0x70,
 }

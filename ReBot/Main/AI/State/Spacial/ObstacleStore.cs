@@ -39,6 +39,7 @@ internal struct ObstacleStore() : IDisposable
     public static readonly List<TeslaGate> TeslaGates = [];
     public static readonly NativeList<Bounds> TeslaGatePassageBounds = new(Allocator.Persistent);
     public static NativeList<bool> TeslaGateIsBursting = new(Allocator.Persistent);
+    public static NativeList<bool> TeslaGatePrevIsBursting = new(Allocator.Persistent);
 
     public NativeHashMap<Vector3, ObstacleRef> ObstaclesByTarget = new(1, Allocator.Persistent);
 

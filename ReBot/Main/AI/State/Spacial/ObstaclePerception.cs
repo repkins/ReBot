@@ -33,6 +33,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
 
         public NativeList<int> elevationTravelObstacleTargetObstacles = new(Allocator.Temp);
         public NativeList<int> elevationCallObstacleSightObstacles = new(Allocator.Temp);
+        public NativeList<int> teslaGateObstacleSightObstacles = new(Allocator.Temp);
 
         public int AddSightObstacle(in ObstacleRef obstacleRef, in Vector3 currentGoalPos, Vector3 obstaclePosition)
         {
@@ -59,6 +60,13 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             var sightObstacleIdx = AddSightObstacle(obstacleRef, currentGoalPos, obstaclePosition);
 
             elevationCallObstacleSightObstacles.Add(sightObstacleIdx);
+        }
+
+        public void AddTeslaGateObstacle(in ObstacleRef obstacleRef, in Vector3 currentGoalPos, in Vector3 obstaclePosition)
+        {
+            var sightObstacleIdx = AddSightObstacle(obstacleRef, currentGoalPos, obstaclePosition);
+
+            teslaGateObstacleSightObstacles.Add(sightObstacleIdx);
         }
 
         private int AddTargetObstacle(ObstacleRef obstacleRef, Vector3 currentGoalPos)
@@ -166,6 +174,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             ObstacleStore.TeslaGates.Add(teslaGate);
             ObstacleStore.TeslaGatePassageBounds.Add(new(center, size));
             ObstacleStore.TeslaGateIsBursting.Add(false);
+            ObstacleStore.TeslaGatePrevIsBursting.Add(false);
         }
 
         Debug.Log("Updating bot static state finished");
@@ -200,11 +209,12 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
         ObstacleStore.TeslaGates.Clear();
         ObstacleStore.TeslaGatePassageBounds.Clear();
         ObstacleStore.TeslaGateIsBursting.Clear();
+        ObstacleStore.TeslaGatePrevIsBursting.Clear();
 
         Debug.Log("Resetting bot static state finished");
     }
 
-    public void ProcessSharedElevationState()
+    public void ProcessSharedState()
     {
         for (var elevationTravelIdx = 0; elevationTravelIdx < ObstacleStore.ElevationTravelInteractPanels.Count; elevationTravelIdx++)
         {
@@ -227,6 +237,11 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             }
 
             ObstacleStore.ElevationCallInteractAbles[elevationCallIdx] = chamber.IsReadyForUserInput;
+        }
+
+        for (var teslaGateIdx = 0; teslaGateIdx < ObstacleStore.TeslaGates.Count; teslaGateIdx++)
+        {
+            ObstacleStore.TeslaGatePrevIsBursting[teslaGateIdx] = ObstacleStore.TeslaGateIsBursting[teslaGateIdx];
         }
     }
 
@@ -257,6 +272,11 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                 {
                     var obstaclePosition = ObstacleStore.ObstaclePositions[receiveObstacleRef.Idx];
                     obstacleBots[botIdx].AddElevationCallObstacle(receiveObstacleRef, receivedGoalPos, obstaclePosition);
+                }
+                else if (ObstacleStore.TeslaGateObstacles.Contains(receiveObstacleRef))
+                {
+                    var obstaclePosition = ObstacleStore.ObstaclePositions[receiveObstacleRef.Idx];
+                    obstacleBots[botIdx].AddTeslaGateObstacle(receiveObstacleRef, receivedGoalPos, obstaclePosition);
                 }
                 else
                 {
@@ -290,12 +310,42 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                     }
                 }
 
-                var navMeshPath = navMeshAgent.path;
-                var navMeshCorners = navMeshPath.corners;
-                for (int idx = navMeshCorners.Length - 1; idx >= 1; idx--)
+                var navMeshCorners = navMeshAgent.path.corners;
+
+                var navMeshCornersWithOffset = new Vector3[navMeshCorners.Length];
+                for (int idx = 0; idx < navMeshCorners.Length; idx++)
                 {
-                    var cornerPositionWithOffset = navMeshCorners[idx] + Vector3.up * navMeshAgent.baseOffset;
-                    var prevCornerPositionWithOffset = navMeshCorners[idx - 1] + Vector3.up * navMeshAgent.baseOffset;
+                    navMeshCornersWithOffset[idx] = navMeshCorners[idx] + Vector3.up * navMeshAgent.baseOffset;
+                }
+
+                for (int idx = 0; idx < navMeshCornersWithOffset.Length - 1; idx++)
+                {
+                    var cornerPositionWithOffset = navMeshCornersWithOffset[idx];
+                    var nextCornerPositionWithOffset = navMeshCornersWithOffset[idx + 1];
+
+                    for (int teslaGateIdx = 0; teslaGateIdx < ObstacleStore.TeslaGates.Count; teslaGateIdx++)
+                    {
+                        var bounds = ObstacleStore.TeslaGatePassageBounds[teslaGateIdx];
+
+                        if (bounds.IntersectRay(new(cornerPositionWithOffset, nextCornerPositionWithOffset - cornerPositionWithOffset), out var dist)
+                            && Mathf.Pow(dist, 2) < Vector3.SqrMagnitude(nextCornerPositionWithOffset - cornerPositionWithOffset)
+                            && ObstacleStore.ObstaclesByInstanceId.TryGetValue(ObstacleStore.TeslaGates[teslaGateIdx].GetEntityId(), out var obstacleRef))
+                        {
+                            var obstaclePosition = ObstacleStore.ObstaclePositions[obstacleRef.Idx];
+                            if (obstaclePosition == currentGoalPos)
+                            {
+                                continue;
+                            }
+
+                            obstacleBots[botIdx].AddTeslaGateObstacle(obstacleRef, currentGoalPos, obstaclePosition);
+                        }
+                    }
+                }
+
+                for (int idx = navMeshCornersWithOffset.Length - 1; idx >= 1; idx--)
+                {
+                    var cornerPositionWithOffset = navMeshCornersWithOffset[idx];
+                    var prevCornerPositionWithOffset = navMeshCornersWithOffset[idx - 1];
 
                     if (Physics.Linecast(prevCornerPositionWithOffset, cornerPositionWithOffset, out var hitInfo, LayerMask.GetMask("Door"))
                         && hitInfo.collider.GetComponentInParent<DoorVariant>() is DoorVariant door
@@ -366,6 +416,8 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
     {
         for (int botIdx = 0; botIdx < botCount; botIdx++)
         {
+            var playerPosition = BotStore.Bots[botIdx].PlayerStore.Position;
+
             var targetObstacleRefs = obstacleBots[botIdx].targetObstacleRefs;
             var targetObstacleStatuses = obstacleBots[botIdx].targetObstacleStatuses;
 
@@ -375,6 +427,7 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
             var sightObstacleRaycastResults = obstacleBots[botIdx].sightObstacleRaycastResults;
 
             var elevationCallObstacleSightObstacles = obstacleBots[botIdx].elevationCallObstacleSightObstacles;
+            var teslaGateObstacleSightObstacles = obstacleBots[botIdx].teslaGateObstacleSightObstacles;
 
             for (var withinFovResultIdx = 0; withinFovResultIdx < withinFovSightObstacles.Length; withinFovResultIdx++)
             {
@@ -410,6 +463,28 @@ internal struct ObstaclePerception(int botCount, float maxSightRadius, LayerMask
                     else
                     {
                         continue;
+                    }
+                }
+                else if (teslaGateObstacleSightObstacles.Contains(sightObstacleIdx))
+                {
+                    // tesla gate obstacle
+                    if (hit.collider is not null)
+                    {
+                        continue;
+                    }
+
+                    var teslaGateIdx = ObstacleStore.TeslaGateObstacles.IndexOf(obstacleRef);
+                    var teslaGateBounds = ObstacleStore.TeslaGatePassageBounds[teslaGateIdx];
+                    var teslaGateIsBursting = ObstacleStore.TeslaGateIsBursting[teslaGateIdx];
+                    var teslaGatePrevIsBursting = ObstacleStore.TeslaGatePrevIsBursting[teslaGateIdx];
+
+                    if (teslaGateBounds.Contains(playerPosition) && !teslaGateIsBursting && teslaGatePrevIsBursting)
+                    {
+                        targetObstacleStatuses[targetObstacleIdx] = TargetObstacleStatus.Unobstructing;
+                    }
+                    else
+                    {
+                        targetObstacleStatuses[targetObstacleIdx] = TargetObstacleStatus.Obstructing;
                     }
                 }
                 else
