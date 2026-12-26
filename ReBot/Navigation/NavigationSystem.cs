@@ -117,7 +117,7 @@ namespace ReBot.Navigation
             var mapNavMeshSurface = mapgenRoot.AddComponent<NavMeshSurface>();
             mapNavMeshSurface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             mapNavMeshSurface.collectObjects = CollectObjects.All;
-            mapNavMeshSurface.layerMask = LayerMask.GetMask("Default", "Fence", "Glass");
+            mapNavMeshSurface.layerMask = LayerMask.GetMask("Default", "Fence", "Glass", "InvisibleCollider");
             mapNavMeshSurface.generateLinks = true;
 
             Debug.Log($"navMeshSurface.useGeometry = {mapNavMeshSurface.useGeometry}");
