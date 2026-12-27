@@ -80,7 +80,6 @@ internal static class PathfindingSystem
                 Debug.Log($"Agent {navMeshAgent} has no path found. Requesting new path.");
             }
 
-            //if (needsNewPath && !navMeshAgent.pathPending)
             if (needsNewPath)
             {
                 if (!navMeshAgent.isOnNavMesh)
@@ -127,7 +126,8 @@ internal static class PathfindingSystem
 
                 DrawableLines.GenerateLine(Color.green, navMeshAgent.path.corners);
             }
-            else
+            // move directly to target only if located on the same elevation level as player
+            else if (Mathf.Abs(targetPos.y - playerPos.y) < 50f)
             {
                 outClosestPositions.Add((new(botIdx), targetPos, default));
 
