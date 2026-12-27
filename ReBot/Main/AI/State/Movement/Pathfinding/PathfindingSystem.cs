@@ -111,8 +111,9 @@ internal static class PathfindingSystem
 
             if (navMeshAgent.hasPath)
             {
-                var playerPositionWithOffset = playerPos + Vector3.down * navMeshAgent.baseOffset;
-                if (navMeshAgent.isOnOffMeshLink && Vector3.Distance(playerPositionWithOffset, navMeshAgent.steeringTarget) < .2f)
+                var steeringTarget = navMeshAgent.steeringTarget;
+                var playerPositionYAligned = playerPos with { y = steeringTarget.y };
+                if (navMeshAgent.isOnOffMeshLink && Vector3.Distance(playerPositionYAligned, steeringTarget) < .5f)
                 {
                     Debug.Log($"Completing off mesh link for agent {navMeshAgent}");
 

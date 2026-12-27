@@ -38,8 +38,9 @@ internal struct TravelOnElevator(BotRef botRef)
 
     public void Enabling(int elevationIdx, NativeList<BeliefRef> beliefsToEnable)
     {
-        var playerToChamberDist = Vector3.Distance(elevationTravelChamberPositions[elevationIdx], playerPosition);
-        if (playerToChamberDist < 1f)
+        var relPosToChamber = elevationTravelChamberPositions[elevationIdx] - playerPosition;
+        var playerToChamberDistYAligned = relPosToChamber.MagnitudeIgnoreY();
+        if (playerToChamberDistYAligned < 1f)
         {
             var travelInteractPosition = elevationTravelInteractPositions[elevationIdx];
             lookAtPositionRef.Value = (true, travelInteractPosition);

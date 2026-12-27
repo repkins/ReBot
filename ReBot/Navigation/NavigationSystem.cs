@@ -168,13 +168,13 @@ namespace ReBot.Navigation
                         var isElevation = false;
 
                         NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetEntityId(), (toRoom.GetEntityId(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+
+                        Debug.Log($"Door room connection added from {fromRoom.gameObject.name} at {roomExitPosition} to {toRoom.gameObject.name} at {roomEnterPosition}");
                     }
                 }
                 else
                 {
-                    var emergencyRelease = door.Rooms[0].GetComponentsInChildren<DynamicChildController>()
-                        .Where(c => c.Child)
-                        .Select(c => c.Child.GetComponentInChildren<EmergencyDoorRelease>())
+                    var emergencyRelease = door.Rooms[0].GetComponentsInChildren<EmergencyDoorRelease>()
                         .FirstOrDefault(c => c && Vector3.Distance(c.transform.position, door.transform.position) < 5f);
 
                     Debug.Log($"{door.Rooms[0].gameObject.name}, {door.gameObject.name}, {door.RequiredPermissions.RequiredPermissions}, {(DoorLockReason)door.ActiveLocks}, {emergencyRelease?.gameObject.name}");
@@ -210,6 +210,8 @@ namespace ReBot.Navigation
                     var isElevation = false;
 
                     NavigationStore.RoomConnectionsByRoom.Add(fromRoom.GetEntityId(), (toRoom.GetEntityId(), roomEnterPosition, roomExitPosition, withinPosition, isElevation));
+
+                    Debug.Log($"Room connection added from {fromRoom.gameObject.name} at {roomExitPosition} to {toRoom.gameObject.name} at {roomEnterPosition}");
                 }
             }
 
@@ -217,6 +219,7 @@ namespace ReBot.Navigation
 
             var roomConnections = new NativeParallelMultiHashMap<(EntityId FromRoomId, EntityId ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
             var roomConnectionsKeys = new NativeHashSet<(EntityId FromRoomId, EntityId ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
+            var roomsByInstanceId = new Dictionary<EntityId, RoomIdentifier>();
             foreach (ElevatorGroup group in elevatorGroups)
             {
                 var elevatorDoors = ElevatorDoor.GetDoorsForGroup(group);
@@ -264,6 +267,7 @@ namespace ReBot.Navigation
                     }
 
                     doorRoomIds[idx] = elevatorDoors[idx].Rooms[0].GetEntityId();
+                    roomsByInstanceId[doorRoomIds[idx]] = elevatorDoors[idx].Rooms[0];
                 }
 
                 Span<(int FromIdx, int ToIdx)> doorPairsIdx = [
@@ -306,6 +310,10 @@ namespace ReBot.Navigation
                     var isElevation = true;
 
                     NavigationStore.RoomConnectionsByRoom.Add(connectionKey.FromRoomId, (connectionKey.ToRoomId, toEnterPosition, fromExitPosition, meanWithinPosition, isElevation));
+
+                    var fromRoom = roomsByInstanceId[connectionKey.FromRoomId];
+                    var toRoom = roomsByInstanceId[connectionKey.ToRoomId];
+                    Debug.Log($"Elevation room connection added from {fromRoom.gameObject.name} at {fromExitPosition} to {toRoom.gameObject.name} at {toEnterPosition}");
                 }
             }
 
