@@ -1,14 +1,26 @@
 ﻿using DrawableLine;
+using Interactables.Interobjects;
 using PlayerRoles.FirstPersonControl;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.AI;
+using Utils;
 
 namespace ReBot.Main.AI.State.Movement.Pathfinding;
 
 internal static class PathfindingSystem
 {
     const float SineOfJumpThresholdAngles = 0.5f;    // 30 degrees
+
+    public static void Initialize()
+    {
+        ElevatorChamber.OnElevatorMoved += OnElevatorMoved;
+    }
+
+    public static void Teardown()
+    {
+        ElevatorChamber.OnElevatorMoved -= OnElevatorMoved;
+    }
 
     public static void Process(NativeList<(BotRef, Vector3, bool)> outClosestPositions)
     {
@@ -109,6 +121,12 @@ internal static class PathfindingSystem
                 }
             }
 
+            // Do not move if bot is riding in elevator. Perhaps make exception if both bot position and target position are inside the same elevator bounds, then move to target directly.
+            if (Time.timeSinceLevelLoad - PathfindingStore.LastElevatorRideTimes[botIdx] < 0.2f)
+            {
+                continue;
+            }
+
             if (navMeshAgent.hasPath)
             {
                 var steeringTarget = navMeshAgent.steeringTarget;
@@ -133,6 +151,18 @@ internal static class PathfindingSystem
                 outClosestPositions.Add((new(botIdx), targetPos, default));
 
                 DrawableLines.GenerateLine(Color.red, playerPos, targetPos);
+            }
+        }
+    }
+
+    private static void OnElevatorMoved(in RelativeBounds elevatorBounds, ElevatorChamber chamber, Vector3 deltaPos, Quaternion deltaRot)
+    {
+        for (var idx = 0; idx < PathfindingStore.LastElevatorRideTimes.Count; idx++)
+        {
+            var playerPosition = BotStore.Bots[idx].PlayerStore.Position;
+            if (elevatorBounds.Contains(playerPosition))
+            {
+                PathfindingStore.LastElevatorRideTimes[idx] = Time.timeSinceLevelLoad;
             }
         }
     }

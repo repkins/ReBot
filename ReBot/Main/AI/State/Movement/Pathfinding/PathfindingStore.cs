@@ -10,18 +10,18 @@ internal static class PathfindingStore
 
     public static readonly List<Vector3> GoalPositions = [];
 
-    public static readonly List<NavMeshPath> NavMeshPaths = [];
+    public static readonly List<float> LastElevatorRideTimes = [];
 
     public static void AddBot(BotRef botRef)
     {
         GoalPositions.Add(default);
 
-        NavMeshPaths.Add(new NavMeshPath());
+        LastElevatorRideTimes.Add(default);
     }
 
     public static void RemoveBot(BotRef botRef)
     {
-        NavMeshPaths.RemoveAt(botRef.Idx);
+        LastElevatorRideTimes.RemoveAt(botRef.Idx);
 
         GoalPositions.RemoveAt(botRef.Idx);
     }

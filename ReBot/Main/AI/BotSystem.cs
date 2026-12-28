@@ -10,6 +10,7 @@ using ReBot.Main.AI.State.Disguise;
 using ReBot.Main.AI.State.Interaction;
 using ReBot.Main.AI.State.Melee;
 using ReBot.Main.AI.State.Movement;
+using ReBot.Main.AI.State.Movement.Pathfinding;
 using ReBot.Main.AI.State.Rage;
 using ReBot.Main.AI.State.Snap;
 using System;
@@ -28,10 +29,12 @@ internal static class BotSystem
         handle = Timing.RunCoroutine(RunPlayerUpdates());
 
         PerceptionSystem.Initialize();
+        PathfindingSystem.Initialize();
     }
 
     public static void Teardown()
     {
+        PathfindingSystem.Teardown();
         PerceptionSystem.Teardown();
 
         Timing.KillCoroutines(handle);
