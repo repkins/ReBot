@@ -147,6 +147,12 @@ namespace ReBot.Navigation
 
                 if (door.Rooms.Length == 2)
                 {
+                    if (door.Rooms[0].Zone == FacilityZone.Surface)
+                    {
+                        Debug.Log($"Skipping door {door.gameObject.name} because one room is located on the surface zone.");
+                        continue;
+                    }
+
                     var doorCenterPosition = door.transform.position + Vector3.up;  // assuming pivot point is located at the bottom of all doors
                     var doorForward = door.transform.forward;
 
@@ -224,11 +230,31 @@ namespace ReBot.Navigation
 
             Debug.Log($"Adding elevation connections between rooms.");
 
+            if (!RoomUtils.TryFindRoom(RoomName.SzExterior, null, null, out var exteriorRoom))
+            {
+                Debug.LogWarning($"Could not find room identifier component for room name {RoomName.SzExterior}");
+            }
+            else
+            {
+                NavigationStore.ExteriorRoom = exteriorRoom;
+            }
+
+            ElevatorGroup[] surfaceElevatorGroups = [
+                ElevatorGroup.GateB,
+                ElevatorGroup.GateA01,
+                ElevatorGroup.GateA02
+            ];
+
             var roomConnections = new NativeParallelMultiHashMap<(EntityId FromRoomId, EntityId ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
             var roomConnectionsKeys = new NativeHashSet<(EntityId FromRoomId, EntityId ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
             var roomsByInstanceId = new Dictionary<EntityId, RoomIdentifier>();
             foreach (ElevatorGroup group in elevatorGroups)
             {
+                if (surfaceElevatorGroups.Contains(group) && !NavigationStore.ExteriorRoom)
+                {
+                    continue;
+                }
+
                 var elevatorDoors = ElevatorDoor.GetDoorsForGroup(group);
                 if (elevatorDoors.Count != 2)
                 {
@@ -264,6 +290,8 @@ namespace ReBot.Navigation
                 {
                     if (group == ElevatorGroup.GateB && idx == 0)
                     {
+                        // Diagonal elevator destination door at entrance zone is located at opposite side of floor connection.
+                        // Hopefully Northwood will put it at correct spot.
                         doorForwards[idx] = elevatorDoors[idx].transform.forward * -1f;
                         doorPositions[idx] = elevatorDoors[idx].transform.position + doorForwards[idx] * 8f;
                     }
@@ -273,8 +301,15 @@ namespace ReBot.Navigation
                         doorPositions[idx] = elevatorDoors[idx].transform.position;
                     }
 
-                    doorRoomIds[idx] = elevatorDoors[idx].Rooms[0].GetEntityId();
-                    roomsByInstanceId[doorRoomIds[idx]] = elevatorDoors[idx].Rooms[0];
+                    var doorRoom = elevatorDoors[idx].Rooms[0];
+                    if (doorRoom.Zone == FacilityZone.Surface && doorRoom.Name != RoomName.SzExterior)
+                    {
+                        Debug.Log($"Replacing door room {doorRoom.gameObject.name} with {exteriorRoom.gameObject.name}");
+                        doorRoom = NavigationStore.ExteriorRoom;
+                    }
+
+                    doorRoomIds[idx] = doorRoom!.GetEntityId();
+                    roomsByInstanceId[doorRoomIds[idx]] = doorRoom;
                 }
 
                 Span<(int FromIdx, int ToIdx)> doorPairsIdx = [
@@ -376,6 +411,8 @@ namespace ReBot.Navigation
                 {
                     if (group == ElevatorGroup.GateB && idx == 0)
                     {
+                        // Diagonal elevator destination door at entrance zone is located at opposite side of floor connection.
+                        // Hopefully Northwood will put it at correct spot.
                         doorForwards[idx] = elevatorDoors[idx].transform.forward * -1f;
                         doorPositions[idx] = elevatorDoors[idx].transform.position + doorForwards[idx] * 8f;
                     }

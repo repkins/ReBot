@@ -1,4 +1,5 @@
 ﻿using Interactables.Interobjects;
+using MapGeneration;
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
@@ -17,4 +18,5 @@ internal static class NavigationStore
     public static readonly NativeParallelMultiHashMap<EntityId, RoomConnection> RoomConnectionsByRoom = new(16, Allocator.Persistent);
     public static readonly List<(DestinationTuple ToDestination, DestinationTuple FromDestination, ElevatorPanel ToCallPanel, ElevatorPanel TravelPanel)> ElevationObstacles = [];
     public static readonly Dictionary<EntityId, Transform> TeslaGateObstaclesByInstanceId = [];
+    public static RoomIdentifier ExteriorRoom;
 }

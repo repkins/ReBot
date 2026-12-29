@@ -15,8 +15,18 @@ internal struct RoomPerception(int botCount)
             var prevRoomWithin = bot.RoomStore.PrevRoomWithin;
 
             var playerPosition = bot.PlayerStore.Position;
-            if (playerPosition.TryGetRoom(out var roomWithin) && prevRoomWithin != roomWithin)
+            if (playerPosition.TryGetRoom(out var roomWithin))
             {
+                if (roomWithin.Zone == FacilityZone.Surface && roomWithin.Name != RoomName.SzExterior)
+                {
+                    roomWithin = NavigationStore.ExteriorRoom;
+                }
+
+                if (prevRoomWithin == roomWithin)
+                {
+                    continue;
+                }
+
                 if (prevRoomWithin != null)
                 {
                     bot.RoomStore.RoomLastVisitTime[prevRoomWithin.GetEntityId()] = Time.time;
