@@ -148,6 +148,7 @@ namespace ReBot.Navigation
                 if (door.Rooms.Length == 2)
                 {
                     var doorCenterPosition = door.transform.position + Vector3.up;  // assuming pivot point is located at the bottom of all doors
+                    var doorForward = door.transform.forward;
 
                     // Add to obstacles
                     var doorInstanceId = door.GetEntityId();
@@ -159,9 +160,15 @@ namespace ReBot.Navigation
                         (door.Rooms[1], door.Rooms[0])
                     ];
 
+                    if (!RoomUtils.TryGetRoom(doorCenterPosition + doorForward, out var roomAtDoorForward))
+                    {
+                        Debug.LogWarning($"Could not get room at door forward position {doorCenterPosition + doorForward} for door {door.gameObject.name}");
+                        continue;
+                    }
+
                     foreach (var (fromRoom, toRoom) in roomPairs)
                     {
-                        var roomDirection = Vector3.Normalize(toRoom.transform.position - fromRoom.transform.position);
+                        var roomDirection = roomAtDoorForward == toRoom ? doorForward : -doorForward;
                         var roomEnterPosition = doorCenterPosition + roomDirection;
                         var roomExitPosition = doorCenterPosition - roomDirection;
                         var withinPosition = doorCenterPosition;
