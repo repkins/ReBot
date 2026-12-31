@@ -31,6 +31,7 @@ internal class PerceptionSystem
     {
         var playerPerception = new PlayerPerception(BotStore.Bots.Count);
         var roomPerception = new RoomPerception(BotStore.Bots.Count);
+        var zonePerception = new ZonePerception(BotStore.Bots.Count);
         var enemyPerception = new EnemyPerception(BotStore.Bots.Count, maxSightDistance, sightLayerMask);
         var obstaclePerception = new ObstaclePerception(BotStore.Bots.Count, maxSightDistance, obstacleSightLayerMask);
         var blinkPerception = new BlinkPerception(BotStore.Bots.Count);
@@ -52,6 +53,7 @@ internal class PerceptionSystem
 
         playerPerception.Process();
         roomPerception.Process();
+        zonePerception.Process();
         blinkPerception.Process();
         disguisePerception.Process();
         warheadDetonationPerception.Process();

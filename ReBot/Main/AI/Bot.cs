@@ -2,6 +2,7 @@
 using ReBot.Main.AI.State.Blink;
 using ReBot.Main.AI.State.Capture;
 using ReBot.Main.AI.State.Cardiac;
+using ReBot.Main.AI.State.Detonation;
 using ReBot.Main.AI.State.Disguise;
 using ReBot.Main.AI.State.Interaction;
 using ReBot.Main.AI.State.Melee;
@@ -39,6 +40,8 @@ internal class Bot(ReferenceHub hub) : IDisposable
     public RageStore RageStore = new();
     public MeleeStore MeleeStore = new();
     public DisguiseStore DisguiseStore = new();
+    public WarheadDetonationStore WarheadDetonationStore = new();
+    public ZoneStore ZoneStore = new();
 
     public void Dispose()
     {
@@ -57,5 +60,8 @@ internal class Bot(ReferenceHub hub) : IDisposable
         BlinkStore.Dispose();
         RageStore.Dispose();
         MeleeStore.Dispose();
+
+        WarheadDetonationStore.Dispose();
+        ZoneStore.Dispose();
     }
 }

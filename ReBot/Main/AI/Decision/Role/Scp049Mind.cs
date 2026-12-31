@@ -1,6 +1,7 @@
 ﻿using Interactables.Interobjects.DoorUtils;
 using ReBot.Main.AI.Decision.Abilities;
 using ReBot.Main.AI.Decision.Abilities.CallElevator;
+using ReBot.Main.AI.Decision.Abilities.Detonation;
 using ReBot.Main.AI.Decision.Abilities.Interact;
 using ReBot.Main.AI.Decision.Abilities.MoveTo;
 using ReBot.Main.AI.Decision.Abilities.Terminate;
@@ -16,6 +17,9 @@ using TeslaGate = Target.TeslaGate;
 
 internal struct Scp049Mind(BotRef botRef) : IMind
 {
+    EscapeDetonation escapeDetonation = new(botRef);
+    MoveTo<ZoneEnter> moveToZone = new(botRef, new(botRef));
+
     TerminateEnemies terminateEnemies = new(botRef);
     CardiacEnemy cardiacEnemy = new(botRef);
     MoveTo<Enemy> moveToEnemy = new(botRef, new(botRef));
@@ -40,7 +44,10 @@ internal struct Scp049Mind(BotRef botRef) : IMind
 
     public void ProcessGoals(NativeList<BeliefRef> beliefsToEnable)
     {
-        terminateEnemies.Enabling(beliefsToEnable);
+        if (!escapeDetonation.Enabling(beliefsToEnable))
+        {
+            terminateEnemies.Enabling(beliefsToEnable);
+        }
     }
 
     public void ProcessImpactingAction(ActionRef action, NativeList<BeliefRef> beliefsToEnable)
@@ -102,7 +109,11 @@ internal struct Scp049Mind(BotRef botRef) : IMind
             case ActionEnum.MovesTo | ActionEnum.ElevatorCall:
                 moveToElevatorCall.Enabling(action.Idx, beliefsToEnable);
                 
-                break;                
+                break;
+            case ActionEnum.MovesTo | ActionEnum.ZoneEnter:
+                moveToZone.Enabling(action.Idx, beliefsToEnable);
+
+                break;
         };
     }
 
@@ -110,6 +121,10 @@ internal struct Scp049Mind(BotRef botRef) : IMind
     {
         switch (beliefRef.Enum)
         {
+            case BeliefEnum.WithinZoneEnter:
+                moveToZone.Impacting(beliefRef.Idx, impactingActions);
+
+                break;
             case BeliefEnum.TerminatedEnemy:
                 cardiacEnemy.Impacting(new(beliefRef.Idx), impactingActions);
 

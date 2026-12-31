@@ -32,4 +32,5 @@ internal enum ActionEnum : byte
     ElevatorCall = 0x50,
     Enemy = 0x60,
     TeslaGate = 0x70,
+    ZoneEnter = 0x80,
 }

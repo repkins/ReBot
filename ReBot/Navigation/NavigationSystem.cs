@@ -245,9 +245,10 @@ namespace ReBot.Navigation
                 ElevatorGroup.GateA02
             ];
 
-            var roomConnections = new NativeParallelMultiHashMap<(EntityId FromRoomId, EntityId ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition)>(elevatorGroups.Length, Allocator.Temp);
+            var roomConnections = new NativeParallelMultiHashMap<(EntityId FromRoomId, EntityId ToRoomId), (Vector3 ToEnterPosition, Vector3 FromExitPosition, Vector3 ExitWithinPosition, bool EnterIsSurface)>(elevatorGroups.Length, Allocator.Temp);
             var roomConnectionsKeys = new NativeHashSet<(EntityId FromRoomId, EntityId ToRoomId)>(elevatorGroups.Length, Allocator.Temp);
             var roomsByInstanceId = new Dictionary<EntityId, RoomIdentifier>();
+
             foreach (ElevatorGroup group in elevatorGroups)
             {
                 if (surfaceElevatorGroups.Contains(group) && !NavigationStore.ExteriorRoom)
@@ -329,7 +330,13 @@ namespace ReBot.Navigation
                     var fromRoomIdx = doorRoomIds[fromDoorIdx];
                     var toRoomIdx = doorRoomIds[toDoorIdx];
 
-                    roomConnections.Add((fromRoomIdx, toRoomIdx), (roomEnterPosition, roomExitPosition, exitWithinPosition));
+                    var enterIsSurface = false;
+                    if (roomsByInstanceId[doorRoomIds[toDoorIdx]].Zone == FacilityZone.Surface)
+                    {
+                        enterIsSurface = true;
+                    }
+
+                    roomConnections.Add((fromRoomIdx, toRoomIdx), (roomEnterPosition, roomExitPosition, exitWithinPosition, enterIsSurface));
                     roomConnectionsKeys.Add((fromRoomIdx, toRoomIdx));
                 }
             }
@@ -339,7 +346,7 @@ namespace ReBot.Navigation
                 var withinPositionSum = Vector3.zero;
                 var count = 0;
 
-                foreach (var (_, _, fromExitWithinPosition) in roomConnections.GetValuesForKey(connectionKey))
+                foreach (var (_, _, fromExitWithinPosition, _) in roomConnections.GetValuesForKey(connectionKey))
                 {
                     withinPositionSum += fromExitWithinPosition;
                     count++;
@@ -347,15 +354,23 @@ namespace ReBot.Navigation
 
                 var meanWithinPosition = withinPositionSum / count;
 
-                foreach (var (toEnterPosition, fromExitPosition, _) in roomConnections.GetValuesForKey(connectionKey))
+                foreach (var (toEnterPosition, fromExitPosition, _, enterIsSurface) in roomConnections.GetValuesForKey(connectionKey))
                 {
                     var isElevation = true;
-
                     NavigationStore.RoomConnectionsByRoom.Add(connectionKey.FromRoomId, (connectionKey.ToRoomId, toEnterPosition, fromExitPosition, meanWithinPosition, isElevation));
 
                     var fromRoom = roomsByInstanceId[connectionKey.FromRoomId];
                     var toRoom = roomsByInstanceId[connectionKey.ToRoomId];
                     Debug.Log($"Elevation room connection added from {fromRoom.gameObject.name} at {fromExitPosition} to {toRoom.gameObject.name} at {toEnterPosition}");
+
+                    if (enterIsSurface)
+                    {
+                        var zoneEnterIdx = NavigationStore.ZoneEnterPositions.Length;
+                        NavigationStore.ZoneEnterPositions.Add(toEnterPosition);
+                        NavigationStore.SurfaceZoneEnterRefs.Add(new(zoneEnterIdx));
+
+                        Debug.Log($"Elevation zone connection added from {fromRoom.Zone} to {toRoom.Zone} at {toEnterPosition}");
+                    }
                 }
             }
 

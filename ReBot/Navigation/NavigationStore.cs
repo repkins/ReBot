@@ -1,5 +1,6 @@
 ﻿using Interactables.Interobjects;
 using MapGeneration;
+using ReBot.Main.AI.State.Spacial;
 using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
@@ -19,4 +20,7 @@ internal static class NavigationStore
     public static readonly List<(DestinationTuple ToDestination, DestinationTuple FromDestination, ElevatorPanel ToCallPanel, ElevatorPanel TravelPanel)> ElevationObstacles = [];
     public static readonly Dictionary<EntityId, Transform> TeslaGateObstaclesByInstanceId = [];
     public static RoomIdentifier ExteriorRoom;
+
+    public static NativeList<Vector3> ZoneEnterPositions = new(Allocator.Persistent);
+    public static NativeList<ZoneEnterRef> SurfaceZoneEnterRefs = new(Allocator.Persistent);
 }
