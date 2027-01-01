@@ -5,6 +5,6 @@ internal struct WarheadDetonationPerception
     public void Process()
     {
         WarheadDetonationStore.InProgress = AlphaWarheadController.InProgress;
-        WarheadDetonationStore.ScenarioType = AlphaWarheadController.Singleton.Info.ScenarioType;
+        WarheadDetonationStore.ScenarioType = AlphaWarheadController.Singleton?.Info.ScenarioType ?? default;
     }
 }
